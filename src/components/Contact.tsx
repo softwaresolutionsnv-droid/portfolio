@@ -60,21 +60,3 @@ export function Contact() {
     </section>
   );
 }
-
-/** The page's contentinfo — outside <main>, so it is a landmark. */
-export function Colophon() {
-  const t = useT();
-  const { email } = siteContent.contact;
-  return (
-    <footer
-      className="container flex flex-wrap justify-between gap-x-8 gap-y-2 t-mono muted pt-6"
-      style={{ paddingBottom: 'var(--sec-sm)' }}
-    >
-      <span>
-        © {new Date().getFullYear()} {t.contact.copyright}
-      </span>
-      <a href={`mailto:${email}`}>{email}</a>
-      <span>{t.contact.setIn}</span>
-    </footer>
-  );
-}

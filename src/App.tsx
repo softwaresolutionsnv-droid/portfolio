@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { Nav } from './components/Nav';
 import { Hero } from './components/Hero';
@@ -6,9 +6,11 @@ import { Work } from './components/Work';
 import { Oplossingen } from './components/Oplossingen';
 import { Werkwijze } from './components/Werkwijze';
 import { About } from './components/About';
-import { Colophon, Contact } from './components/Contact';
+import { Contact } from './components/Contact';
+import { Footer } from './components/Footer';
 import { LangContext, ui, type Lang } from './lib/i18n';
 import { ScrollTrigger, startLenis } from './lib/motion';
+import { startStars } from './lib/stars';
 
 /** A stored language we no longer ship, or storage that throws (sandboxed, blocked), falls back to NL. */
 function storedLang(): Lang {
@@ -37,6 +39,9 @@ export default function App() {
 
   useEffect(() => startLenis(), []);
 
+  const sky = useRef<HTMLCanvasElement>(null);
+  useEffect(() => (sky.current ? startStars(sky.current) : undefined), []);
+
   // Trigger positions depend on the final layout: measure again once images and fonts are in.
   useEffect(() => {
     const refresh = () => ScrollTrigger.refresh();
@@ -47,6 +52,7 @@ export default function App() {
 
   return (
     <LangContext.Provider value={{ lang, setLang }}>
+      <canvas ref={sky} className="sky" aria-hidden="true" />
       <a href="#main" className="skip-link t-mono">
         {ui[lang].skip}
       </a>
@@ -59,7 +65,7 @@ export default function App() {
         <About />
         <Contact />
       </main>
-      <Colophon />
+      <Footer />
       <Analytics />
     </LangContext.Provider>
   );

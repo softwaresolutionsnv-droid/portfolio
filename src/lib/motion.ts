@@ -3,6 +3,7 @@
  * The hero runs its own loop (lib/horizon.ts); text below it settles in
  * through `Reveal`.
  */
+import { useSyncExternalStore } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -13,6 +14,28 @@ export { gsap, ScrollTrigger };
 
 export const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* One pause switch for every loop on the page (WCAG 2.2.2): the hero, the sky and the
+   footer wordmark all read it, and both pause controls set it. */
+let paused = reducedMotion();
+const pauseListeners = new Set<() => void>();
+
+export const motionPaused = () => paused;
+
+export function setMotionPaused(next: boolean) {
+  if (next === paused) return;
+  paused = next;
+  pauseListeners.forEach((fn) => fn());
+}
+
+export function onMotionPaused(fn: () => void) {
+  pauseListeners.add(fn);
+  return () => {
+    pauseListeners.delete(fn);
+  };
+}
+
+export const useMotionPaused = () => useSyncExternalStore(onMotionPaused, motionPaused);
 
 let lenis: Lenis | null = null;
 

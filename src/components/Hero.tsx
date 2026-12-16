@@ -3,7 +3,7 @@ import { availabilityCopy } from '../lib/availability';
 import { kennismakingLink, opensInPlace, siteContent } from '../lib/content';
 import { startHorizon, type Horizon } from '../lib/horizon';
 import { useLang, useLoc, useT } from '../lib/i18n';
-import { focusSection, reducedMotion, scrollToId } from '../lib/motion';
+import { focusSection, scrollToId, setMotionPaused, useMotionPaused } from '../lib/motion';
 
 /** Stagger slot of the load sequence (see `.hz-hero [data-in]`). */
 const slot = (i: number) => ({ '--i': i }) as CSSProperties;
@@ -46,7 +46,7 @@ export function Hero() {
   const content = useRef<HTMLDivElement>(null);
   const swap = useRef<HTMLSpanElement>(null);
   const engine = useRef<Horizon | null>(null);
-  const [paused, setPaused] = useState(reducedMotion);
+  const paused = useMotionPaused();
 
   const lead = loc(siteContent.hero.headline);
   const words = loc(siteContent.hero.woorden);
@@ -137,7 +137,7 @@ export function Hero() {
           </p>
         </div>
 
-        <button type="button" className="hz-motion" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+        <button type="button" className="hz-motion" aria-pressed={paused} onClick={() => setMotionPaused(!paused)}>
           {paused ? t.hero.speel : t.hero.pauze}
         </button>
       </div>

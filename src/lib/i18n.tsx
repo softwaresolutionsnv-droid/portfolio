@@ -80,6 +80,10 @@ const nl = {
     copyright: 'Nils Vogelaar',
     setIn: 'Gezet uit Schibsted Grotesk & Martian Mono',
   },
+  footer: {
+    tagline: 'Automatisering, AI en software op maat.',
+    site: 'Op deze pagina',
+  },
   plates: {
     specClient: 'Opdrachtgever',
     specYear: 'Jaar',
@@ -196,6 +200,10 @@ const en: typeof nl = {
     linkedin: 'LinkedIn',
     copyright: 'Nils Vogelaar',
     setIn: 'Set in Schibsted Grotesk & Martian Mono',
+  },
+  footer: {
+    tagline: 'Automation, AI and custom software.',
+    site: 'On this page',
   },
   plates: {
     specClient: 'Client',
