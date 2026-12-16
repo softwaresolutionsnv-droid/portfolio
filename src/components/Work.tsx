@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { CaseStudy, type CaseStudyWerkstuk } from './CaseStudy';
 import { Reveal } from './Reveal';
 import { webpSrcSet } from '../lib/responsiveImage';
-import { GROEP_VOLGORDE, isPortrait, opensInPlace, siteContent, type Werkstuk } from '../lib/content';
+import { opensInPlace, siteContent, type Werkstuk } from '../lib/content';
 import { useLoc, useT } from '../lib/i18n';
-import { getLenis, gsap, reducedMotion } from '../lib/motion';
+import { getLenis, reducedMotion } from '../lib/motion';
 
 const werkstukken: CaseStudyWerkstuk[] = siteContent.werkstukken.map((w, i) => ({ ...w, id: i + 1 }));
 
@@ -26,24 +26,6 @@ function initialCaseStudyId(): number | null {
   return slug ? (slugToId.get(slug) ?? null) : null;
 }
 
-/* ------------------------------------------------------------------
-   Strip tiles. Imagery where it exists; where software has no visual
-   surface to show (a diagram-werkstuk without screens) or the capture is still owed
-   (BerijdersApp), a spec tile carries a real scope-fact instead.
-   An uitsnede (scherm set) is shown whole at its own ratio, no mat; older
-   full-bleed captures keep the cover crop.
-   ------------------------------------------------------------------ */
-function ImgTile({ src, alt, portrait = false, artefact = false }: { src: string; alt: string; portrait?: boolean; artefact?: boolean }) {
-  return (
-    <div className={`tile h-full ${artefact ? 'tile--artefact' : ''}`} style={artefact ? undefined : { aspectRatio: portrait ? '390 / 844' : '16 / 10' }}>
-      <picture>
-        <source type="image/webp" srcSet={webpSrcSet(src)} sizes="(min-width: 1024px) 24vw, 60vw" />
-        <img src={src} alt={alt} loading="lazy" decoding="async" draggable={false} className="w-full h-full object-cover" />
-      </picture>
-    </div>
-  );
-}
-
 /** `names`: the value is a list of product names, which never break mid-word. */
 export function SpecTile({ label, value, wide = false, big = false, names = false }: { label: string; value: string; wide?: boolean; big?: boolean; names?: boolean }) {
   return (
@@ -59,83 +41,49 @@ export function SpecTile({ label, value, wide = false, big = false, names = fals
   );
 }
 
-function Strip({ w }: { w: Werkstuk }) {
+/**
+ * The plate of a werkstuk: its merkplaat (ADR-0009) or, where there is no capture
+ * to show, its scope-facts. Decorative: the text beside or under it names the werkstuk.
+ */
+function Plate({ w }: { w: Werkstuk }) {
   const loc = useLoc();
-  // The lead image may also open the gallery (a diagram-werkstuk shows it there); one tile per image.
-  const tiles = [{ image: w.image, alt: w.imageAlt, scherm: w.imageScherm }, ...w.gallery].filter(
-    (g, i, all) => g.image && all.findIndex((x) => x.image === g.image) === i,
-  );
-
-  if (w.diagram && tiles.length === 0) {
+  const beeld = w.merkplaat?.beeld || w.image;
+  if (beeld) {
     return (
-      <>
-        {w.diagram.stappen.map((st, i) => (
-          <SpecTile key={st.label.nl} label={`${i === 0 ? '' : '→ '}${loc(st.label)}`} value={loc(st.titel)} wide={i === 0} names={i === 0} />
-        ))}
-      </>
-    );
-  }
-  if (tiles.length === 0) {
-    return (
-      <>
-        {w.highlights.slice(0, 4).map((h, i) => (
-          <SpecTile key={h.label.nl} label={loc(h.label)} value={loc(h.value)} wide={i === 0} />
-        ))}
-      </>
+      <div className="tile wk-plate">
+        <picture>
+          <source type="image/webp" srcSet={webpSrcSet(beeld)} sizes="(min-width: 1024px) 62vw, 92vw" />
+          <img src={beeld} alt="" loading="lazy" decoding="async" draggable={false} />
+        </picture>
+      </div>
     );
   }
   return (
-    <>
-      {/* The merkplaat opens the strip (ADR-0009); the tiles after it are details. */}
-      {w.merkplaat && <ImgTile src={w.merkplaat.beeld} alt={loc(w.merkplaat.alt)} />}
-      {tiles.map((g) => (
-        <ImgTile key={g.image} src={g.image} alt={loc(g.alt)} portrait={isPortrait(g)} artefact={Boolean(g.scherm)} />
+    <div className="tile wk-plate wk-plate--facts">
+      {w.highlights.slice(0, 4).map((h) => (
+        <div key={h.label.nl} className="wk-fact">
+          <span className="t-mono muted">{loc(h.label)}</span>
+          <span className="wk-fact-value">{loc(h.value)}</span>
+        </div>
       ))}
-    </>
+    </div>
   );
 }
 
-/** The groep is the header above its rows, so a row carries herkomst and status only. */
-function Row({ w, compact, onOpen }: { w: CaseStudyWerkstuk; compact: boolean; onOpen: () => void }) {
+/** Client, lede and the three chips of a werkstuk — under its plate on a phone, in the panel on desktop. */
+function Facts({ w }: { w: Werkstuk }) {
   const t = useT();
-  const herkomst = t.herkomst[w.herkomst];
-  const status = t.status[w.status];
+  const loc = useLoc();
   return (
-    <div className={`row ${compact ? 'row--compact' : ''}`}>
-      {/* A real link to the shareable /work/:slug page; a plain click opens it in place. */}
-      <a
-        href={`/work/${w.slug}`}
-        onClick={(e) => {
-          if (!opensInPlace(e)) return;
-          e.preventDefault();
-          onOpen();
-        }}
-        aria-label={`${t.work.openAria} ${w.title}, ${w.client} — ${herkomst}, ${status}`}
-        className="container w-full text-left grid-12 items-start gap-y-5 pt-[22px] pb-6"
-      >
-        <span className="col-span-12 lg:col-span-2 pt-[2px]">
-          <span className="t-h6 block">{w.title}</span>
-          {w.client && w.client !== w.title && (
-            <span className="t-mono muted block mt-1">{w.client}</span>
-          )}
-        </span>
-        <span className="col-span-8 lg:col-span-3 flex flex-wrap gap-1.5 pt-[2px]">
-          <span className="chip">{herkomst}</span>
-          <span className={`chip ${w.status === 'live' ? 'chip--live' : ''}`}>{status}</span>
-        </span>
-        <span className="row-view col-span-4 lg:col-span-1 t-body-sm pt-[3px] text-right lg:text-left whitespace-nowrap" aria-hidden="true">
-          {t.work.view}
-        </span>
-        {/* Decorative here (the row's name carries title + chips); every image is captioned inside the case page. */}
-        <span className="col-span-12 lg:col-span-6 relative" aria-hidden="true">
-          <span className="strip flex justify-start gap-2 lg:absolute lg:left-0 lg:top-0 lg:w-max">
-            <Strip w={w} />
-          </span>
-          {/* keeps the row's height on desktop where the strip is absolute */}
-          <span aria-hidden="true" className="strip-h hidden lg:block" />
-        </span>
-      </a>
-    </div>
+    <>
+      <p className="t-body-md muted">{loc(w.lede)}</p>
+      <p className="t-mono muted">{w.client && w.client !== w.title ? `${w.client}, ${w.year}` : w.year}</p>
+      <p className="flex flex-wrap gap-1.5">
+        <span className="chip chip--groep">{t.groep[w.groep]}</span>
+        <span className="chip">{t.herkomst[w.herkomst]}</span>
+        <span className={`chip ${w.status === 'live' ? 'chip--live' : ''}`}>{t.status[w.status]}</span>
+      </p>
+    </>
   );
 }
 
@@ -225,19 +173,20 @@ export function Work() {
 
   void morphingId;
 
-  // Rows rise in as they enter; the hairline comes with them.
+  // The plate that crosses the middle of the viewport is the one the panel describes.
+  const [active, setActive] = useState(0);
+  const stack = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (reduced) return;
-    const rows = Array.from(document.querySelectorAll<HTMLElement>('#work .row'));
-    const tweens = rows.map((row) =>
-      gsap.fromTo(
-        row,
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: row, start: 'top 92%', once: true } }
-      )
+    const items = Array.from(stack.current?.children ?? []);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(items.indexOf(e.target));
+      },
+      { rootMargin: '-50% 0px -50% 0px' }
     );
-    return () => tweens.forEach((tw) => tw.kill());
-  }, [reduced]);
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   return (
     <section id="work" className="relative" style={{ paddingTop: 'var(--sec-lg)' }}>
@@ -247,18 +196,54 @@ export function Work() {
         </Reveal>
       </div>
 
-      {GROEP_VOLGORDE.map((g) => {
-        const rows = werkstukken.filter((w) => w.groep === g);
-        if (rows.length === 0) return null;
-        return (
-          <div key={g} className="groep">
-            <h3 className="container t-h6 muted pb-4">{t.groep[g]}</h3>
-            {rows.map((w) => (
-              <Row key={w.id} w={w} compact={g === 'sites-merk'} onOpen={() => openCaseStudy(w.id)} />
+      <div className="container wk">
+        {/* Desktop only, and a second rendering of what each item already says, so it stays out of the accessibility tree. */}
+        <div className="wk-panel" aria-hidden="true">
+          <div>
+            <p className="t-h3">{t.nav.work}</p>
+            <p className="wk-names t-h3 muted">
+              {werkstukken.map((w, i) => (
+                <span key={w.id} className="wk-name" data-pos={i === active ? 'on' : i < active ? 'before' : 'after'}>
+                  {w.title}
+                </span>
+              ))}
+            </p>
+          </div>
+          <div className="wk-details">
+            {werkstukken.map((w, i) => (
+              <div key={w.id} className="wk-detail" data-on={i === active ? '' : undefined}>
+                <Facts w={w} />
+                <button type="button" tabIndex={-1} className="hz-link" onClick={() => openCaseStudy(w.id)}>
+                  {t.work.view}
+                </button>
+              </div>
             ))}
           </div>
-        );
-      })}
+        </div>
+
+        <div className="wk-stack" ref={stack}>
+          {werkstukken.map((w, i) => (
+            <article key={w.id} className="wk-item" data-on={i === active ? '' : undefined}>
+              {/* A real link to the shareable /work/:slug page; a plain click opens it in place. */}
+              <a
+                href={`/work/${w.slug}`}
+                aria-label={`${t.work.openAria} ${w.title}`}
+                onClick={(e) => {
+                  if (!opensInPlace(e)) return;
+                  e.preventDefault();
+                  openCaseStudy(w.id);
+                }}
+              >
+                <Plate w={w} />
+              </a>
+              <div className="wk-text lg:sr-only">
+                <h3 className="t-h4">{w.title}</h3>
+                <Facts w={w} />
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
 
       {openId !== null &&
         (() => {

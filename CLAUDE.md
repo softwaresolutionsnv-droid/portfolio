@@ -10,10 +10,10 @@ Nils is a freelance designer/developer whose portfolio is itself a demonstration
 
 ### Aesthetic Direction — "Horizon" (since 16 Dec 2026)
 - DESIGN.md is the visual authority. `hero/index.html` is the prototype the direction grew from. "Signal" (the lamalama.com translation) and "Concrete Monograph" are anti-references.
-- One night ground `#06070a` for the whole site, fog ink `#eef0f3`, one warm accent (`--dawn`: the horizon line, the primary button, live and focus states) and cool threads (`--glacier`, shader only). No section themes, no theme toggle.
+- One night ground `#06070a` for the whole site, fog ink `#eef0f3`, one warm accent (`--dawn`: the horizon line, the primary button under the pointer, live and focus states) and cool threads (`--glacier`, shader only). No section themes, no theme toggle.
 - Mixed-case Schibsted Grotesk at weight 400–500; Martian Mono only for small readouts (client, status, viewport, clock). No display caps, no brackets, no arrows appended to links.
-- 8px radius on controls and panels, 6px on media tiles, pills for chips. Flat: no glow, no decorative shadow.
-- Motion stack: Lenis + GSAP (`src/lib/motion.ts`). The hero is the one WebGL surface (`src/lib/horizon.ts`, plain WebGL2, with a particle word swap and a pause control); below it headlines and ledes settle in once through `Reveal`. Everything degrades under `prefers-reduced-motion`.
+- 6px radius on controls and media tiles, 8px on panels, pills for chips. Flat: no glow, no decorative shadow.
+- Motion stack: Lenis + GSAP (`src/lib/motion.ts`). The hero is the one WebGL surface (`src/lib/horizon.ts`, plain WebGL2, with a particle word swap and a pause control); below it headlines and ledes settle in once through `Reveal`. Two 2D canvases join it: a fixed night sky behind every section (`src/lib/stars.ts`) and the name in points of light in the footer (`src/lib/wordmark.ts`); one pause switch in `motion.ts` stops all three. Everything degrades under `prefers-reduced-motion`.
 
 ### Design Principles
 1. **Confidence over safety** — every design decision should feel intentional and committed. No hedge-designs or timid defaults.
