@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { artefactSrcSet, webpSrcSet } from '../lib/responsiveImage';
 import { Diagram } from './Diagram';
-import { Mark } from './Mark';
 import { SpecTile } from './Work';
 import { isPortrait, kennismakingLink, type Scherm, type Werkstuk } from '../lib/content';
 import { useLoc, useT, type Localized } from '../lib/i18n';
@@ -23,20 +22,20 @@ const FOCUSABLE =
   'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), iframe, object, embed, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 
 /**
- * The case page — a full-screen dark spread over the site. Keyboard:
+ * The case page — a full-screen spread over the site. Keyboard:
  * Esc closes, ←/→ move between werkstukken, Tab is trapped inside.
  */
 /** An artefact with its caption (CONTEXT.md). An uitsnede (scherm set) sits
-    whole on the black artefact tile and names the viewport it was shot at. */
+    whole on the artefact tile and names the viewport it was shot at. */
 function ArtefactFigure({ alt, scherm, className = '', children }: { alt: Localized; scherm?: Scherm; className?: string; children: React.ReactNode }) {
   const loc = useLoc();
   const t = useT();
   return (
     <figure className={`flex flex-col gap-2 ${className}`}>
       <div className={`tile flex-1 ${scherm ? 'tile--artefact' : ''}`}>{children}</div>
-      <figcaption className="t-mono-sm flex justify-between gap-4" style={{ opacity: 0.6 }}>
-        <span className="bracket">{loc(alt)}</span>
-        {scherm && <span className="paren shrink-0">{t.scherm[scherm]}</span>}
+      <figcaption className="t-mono muted flex justify-between gap-4">
+        <span>{loc(alt)}</span>
+        {scherm && <span className="shrink-0">{t.scherm[scherm]}</span>}
       </figcaption>
     </figure>
   );
@@ -151,9 +150,6 @@ export function CaseStudy({ werkstuk: project, index, total, nextTitle, onClose,
     return () => el.removeEventListener('scroll', onScroll);
   }, []);
 
-  // groep · herkomst · status only — year and client live in the credits list.
-  const chips = [t.groep[project.groep], t.herkomst[project.herkomst], t.status[project.status]];
-
   const credits = [
     { label: t.plates.specRole, value: loc(project.role) },
     { label: t.plates.specClient, value: project.client },
@@ -164,11 +160,11 @@ export function CaseStudy({ werkstuk: project, index, total, nextTitle, onClose,
   const ctaEl = (
     <div className="flex flex-wrap gap-2">
       <a {...book} className="btn btn--solid">
-        {t.nav.planCall} <span className="arrow" aria-hidden="true">↗</span>
+        {t.nav.planCall}
       </a>
       {project.status === 'live' && project.url && (
         <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn">
-          {t.caseStudy.visit} <span className="arrow" aria-hidden="true">↗</span>
+          {t.caseStudy.visit}
         </a>
       )}
     </div>
@@ -181,64 +177,52 @@ export function CaseStudy({ werkstuk: project, index, total, nextTitle, onClose,
       role="dialog"
       aria-modal="true"
       aria-label={`${project.title}: ${t.caseStudy.ariaSuffix}`}
-      style={{ backgroundColor: 'rgb(0 0 0 / 0.85)' }}
+      style={{ backgroundColor: 'var(--bg)' }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
         ref={scrollRef}
         data-lenis-prevent
-        className="cs-surface theme-dark absolute inset-0 overflow-y-auto overflow-x-hidden"
+        className="cs-surface absolute inset-0 overflow-y-auto overflow-x-hidden"
         style={{ backgroundColor: 'var(--bg)', color: 'var(--ink)', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}
       >
         {/* reading progress */}
         <div aria-hidden="true" className="sticky top-0 z-30 h-[2px] pointer-events-none">
-          <div ref={progressBarRef} className="h-full w-full" style={{ transform: 'scaleX(0)', transformOrigin: '0 50%', background: 'var(--ink)' }} />
+          <div ref={progressBarRef} className="h-full w-full" style={{ transform: 'scaleX(0)', transformOrigin: '0 50%', background: 'var(--dawn)' }} />
         </div>
 
         {/* fixed chrome */}
-        <div className="fixed top-4 left-4 z-20">
-          <button type="button" onClick={onClose} className="card !rounded-[4px] py-3.5 px-4 gap-2" aria-label={t.caseStudy.back}>
-            <span aria-hidden="true">↖</span> {t.caseStudy.back}
+        <div className="cs-chrome fixed top-4 left-4 z-20">
+          <button type="button" onClick={onClose} className="btn">
+            {t.caseStudy.back}
           </button>
         </div>
-        <div className="fixed top-4 right-4 z-20 flex items-center gap-1">
-          {/* Contact stays one click away inside the spread; the N-mark keeps the page identifiable on a cold /work/:slug landing. */}
-          {/* Under 400px (phones at 320, 400% zoom) the label would run into "Terug naar werk": the mark alone carries it, the name stays for assistive tech. */}
-          <a {...book} className="card !p-1 !pr-4 max-[399px]:!pr-1 !gap-2 h-[50px]">
-            <span className="avatar !w-[42px] !h-[42px]">
-              <Mark size={20} />
-            </span>
-            <span className="max-[399px]:sr-only">{t.caseStudy.book}</span>
+        <div className="cs-chrome fixed top-4 right-4 z-20 flex items-center gap-2">
+          {/* Contact stays one click away inside the spread. Under 480px it would run into "Terug naar werk": there the page's own CTA below the text carries it. */}
+          <a {...book} className="btn btn--solid">
+            {t.caseStudy.book}
           </a>
-          <button
-            ref={closeBtnRef}
-            type="button"
-            onClick={onClose}
-            aria-label={t.caseStudy.close}
-            className="card justify-center w-[50px] h-[50px] !p-0"
-          >
-            <span aria-hidden="true" className="t-body">✕</span>
+          <button ref={closeBtnRef} type="button" onClick={onClose} aria-label={t.caseStudy.close} className="btn btn--icon">
+            <span aria-hidden="true">✕</span>
           </button>
         </div>
 
         {/* header */}
         <header className="container pt-32 sm:pt-44">
-          <h1 className={`t-display-sm ${project.kop ? 't-display-sm--zin' : ''}`} style={{ viewTransitionName: 'cs-title', textWrap: 'balance' } as React.CSSProperties}>
+          <h1 className="t-display" style={{ viewTransitionName: 'cs-title', textWrap: 'balance' } as React.CSSProperties}>
             {project.kop ? loc(project.kop) : project.title}
           </h1>
           <div className="hairline mt-8" />
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mt-6">
             {project.kop && (
               <p className="t-h6">
-                {project.title} · {project.client}
+                {project.title} <span className="muted">{project.client}</span>
               </p>
             )}
-            <div className="flex flex-wrap gap-1">
-              {chips.map((c, i) => (
-                <span key={c} className={i === 0 ? 'chip chip--groep' : 'chip'}>
-                  {c}
-                </span>
-              ))}
+            <div className="flex flex-wrap gap-1.5">
+              <span className="chip chip--groep">{t.groep[project.groep]}</span>
+              <span className="chip">{t.herkomst[project.herkomst]}</span>
+              <span className={`chip ${project.status === 'live' ? 'chip--live' : ''}`}>{t.status[project.status]}</span>
             </div>
           </div>
         </header>
@@ -247,15 +231,11 @@ export function CaseStudy({ werkstuk: project, index, total, nextTitle, onClose,
         {project.context && (
           <div className="container grid-12 gap-y-10 mt-[var(--sec-md)]">
             <div className="col-span-12 lg:col-span-5">
-              <span className="t-mono bracket block mb-4" style={{ opacity: 0.6 }}>
-                {t.caseStudy.klanten}
-              </span>
+              <span className="t-mono muted block mb-4">{t.caseStudy.klanten}</span>
               <p className="t-body-lg">{loc(project.context.klanten)}</p>
             </div>
             <div className="col-span-12 lg:col-span-5 lg:col-start-7">
-              <span className="t-mono bracket block mb-4" style={{ opacity: 0.6 }}>
-                {t.caseStudy.probleem}
-              </span>
+              <span className="t-mono muted block mb-4">{t.caseStudy.probleem}</span>
               <p className="t-body-lg">{loc(project.context.probleem)}</p>
             </div>
           </div>
@@ -288,13 +268,11 @@ export function CaseStudy({ werkstuk: project, index, total, nextTitle, onClose,
               {loc(project.bovenlaag)}
             </p>
             <div>
-              <span className="t-mono bracket block mb-4" style={{ opacity: 0.6 }}>
-                {t.caseStudy.credits}
-              </span>
+              <span className="t-mono muted block mb-4">{t.caseStudy.credits}</span>
               <dl>
                 {credits.map((c) => (
-                  <div key={c.label} className="grid grid-cols-[7rem_1fr] gap-4 py-3" style={{ borderBottom: '1px solid var(--ink-20)' }}>
-                    <dt className="t-body-sm">{c.label}</dt>
+                  <div key={c.label} className="grid grid-cols-[7rem_1fr] gap-4 py-3" style={{ borderBottom: '1px solid var(--hair)' }}>
+                    <dt className="t-body-sm muted">{c.label}</dt>
                     <dd className="t-body-sm">{c.value}</dd>
                   </div>
                 ))}
@@ -340,16 +318,14 @@ export function CaseStudy({ werkstuk: project, index, total, nextTitle, onClose,
         {/* onderlaag */}
         <article className="container grid-12 gap-y-8 mt-[var(--sec-lg)]">
           <div className="col-span-12 lg:col-span-3">
-            <span className="t-mono bracket" style={{ opacity: 0.6 }}>
-              {t.caseStudy.overview}
-            </span>
+            <span className="t-mono muted">{t.caseStudy.overview}</span>
           </div>
           <div className="col-span-12 lg:col-span-8 lg:col-start-5 flex flex-col gap-8">
             <p className="t-h4" style={{ maxWidth: '30ch' }}>
               {loc(project.lede)}
             </p>
             {project.onderlaag.map((para, i) => (
-              <p key={i} className="t-body-md" style={{ maxWidth: '58ch', opacity: 0.85 }}>
+              <p key={i} className="t-body-md muted" style={{ maxWidth: '62ch' }}>
                 {loc(para)}
               </p>
             ))}
@@ -358,16 +334,12 @@ export function CaseStudy({ werkstuk: project, index, total, nextTitle, onClose,
           {project.highlights.length > 0 && (
             <>
               <div className="col-span-12 lg:col-span-3 mt-[var(--sec-sm)]">
-                <span className="t-mono bracket" style={{ opacity: 0.6 }}>
-                  {t.caseStudy.highlights}
-                </span>
+                <span className="t-mono muted">{t.caseStudy.highlights}</span>
               </div>
-              <dl className="col-span-12 lg:col-span-8 lg:col-start-5 mt-[var(--sec-sm)]" style={{ borderTop: '1px solid var(--ink-20)' }}>
+              <dl className="col-span-12 lg:col-span-8 lg:col-start-5 mt-[var(--sec-sm)]" style={{ borderTop: '1px solid var(--hair)' }}>
                 {project.highlights.map((h) => (
-                  <div key={h.label.nl} className="grid grid-cols-[8rem_1fr] gap-4 py-4" style={{ borderBottom: '1px solid var(--ink-20)' }}>
-                    <dt className="t-body-sm" style={{ opacity: 0.6 }}>
-                      {loc(h.label)}
-                    </dt>
+                  <div key={h.label.nl} className="grid grid-cols-[8rem_1fr] gap-4 py-4" style={{ borderBottom: '1px solid var(--hair)' }}>
+                    <dt className="t-body-sm muted">{loc(h.label)}</dt>
                     <dd className="t-body">{loc(h.value)}</dd>
                   </div>
                 ))}
@@ -395,26 +367,27 @@ export function CaseStudy({ werkstuk: project, index, total, nextTitle, onClose,
           <div className="col-span-12 sm:hidden">{ctaEl}</div>
 
           {/* footer nav */}
-          <div className="col-span-12 flex items-center justify-between gap-4 mt-[var(--sec-md)] pt-5 pb-10" style={{ borderTop: '1px solid var(--ink-20)' }}>
-            <button type="button" onClick={onClose} className="t-mono inline-flex items-center gap-2">
-              <span aria-hidden="true">←</span> {t.caseStudy.back}
+          <div className="col-span-12 flex items-center justify-between gap-4 mt-[var(--sec-md)] pt-5 pb-10" style={{ borderTop: '1px solid var(--hair)' }}>
+            <button type="button" onClick={onClose} className="hz-link">
+              {t.caseStudy.back}
             </button>
             <div className="flex items-center gap-2">
-              <span className="t-mono hidden md:inline mr-4" style={{ opacity: 0.5 }}>
-                {t.caseStudy.leaf} · {String(index + 1).padStart(2, '0')}/{String(total).padStart(2, '0')}
+              <span className="t-mono muted hidden md:flex gap-4 mr-4">
+                <span>{t.caseStudy.leaf}</span>
+                <span>
+                  {String(index + 1).padStart(2, '0')}/{String(total).padStart(2, '0')}
+                </span>
               </span>
               {onPrev && (
-                <button type="button" onClick={onPrev} aria-label={t.caseStudy.prevPlate} className="btn !px-4">
+                <button type="button" onClick={onPrev} aria-label={t.caseStudy.prevPlate} className="btn btn--icon">
                   <span aria-hidden="true">←</span>
                 </button>
               )}
               {onNext && (
                 <button type="button" onClick={onNext} aria-label={nextTitle ? `${t.caseStudy.nextPlate}: ${nextTitle}` : t.caseStudy.nextPlate} className="btn">
-                  <span className="hidden sm:inline" style={{ opacity: 0.6 }}>
-                    {t.caseStudy.next}
-                  </span>
+                  <span className="muted hidden sm:inline">{t.caseStudy.next}</span>
                   <span className="hidden sm:inline">{nextTitle}</span>
-                  <span className="arrow" aria-hidden="true">→</span>
+                  <span aria-hidden="true">→</span>
                 </button>
               )}
             </div>

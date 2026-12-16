@@ -1,66 +1,52 @@
 @import "tailwindcss";
 
 /* ===================================================================
-   THEME SYSTEM — "Signal"
-   Lamalama-grammar: one dark ground, one off-white ground, one signal
-   field. The theme is owned by the section in view (data-theme on <html>
-   is switched by ScrollTrigger), never by a user toggle.
-   Colors are RGB triplets so alpha steps derive from one source.
+   THEME — "Horizon"
+   One night ground for the whole site, fog ink, one warm line (dawn)
+   and cool threads (glacier). There are no section themes and no user
+   toggle: every section sits on the same dark and is separated by
+   space and hairlines.
    =================================================================== */
 
 @theme {
-  --font-sans: "Geist Variable", "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-mono: "Sometype Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: "Schibsted Grotesk Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Martian Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 :root {
-  --c-dark: 26 28 28;
-  --c-black: 0 0 0;
-  --c-white: 255 255 255;
-  --c-off-black: 12 12 12;
-  --c-off-white: 249 244 235;
-  --c-red: 230 57 70;
-  --c-green: 208 255 126;
-  --c-pink: 255 198 218;
-  --c-blue: 220 242 244;
+  /* Hex on purpose: the hero shader (lib/horizon.ts) parses --night, --glacier and --dawn. */
+  --night: #06070a;
+  --fog: #eef0f3;
+  --glacier: #b7c8ff;
+  --dawn: #ffe2b8;
 
-  /* dark (default) */
-  --bg-rgb: var(--c-dark);
-  --ink-rgb: var(--c-off-white);
-  --bg2-rgb: var(--c-black);
-  --signal-rgb: var(--c-red);
+  /* RGB triplets so alpha steps derive from one source. */
+  --bg-rgb: 6 7 10;
+  --ink-rgb: 238 240 243;
 
-  --bg: rgb(var(--bg-rgb));
-  --ink: rgb(var(--ink-rgb));
-  --bg2: rgb(var(--bg2-rgb));
-  --signal: rgb(var(--signal-rgb));
-  --ink-70: rgb(var(--ink-rgb) / 0.7);
-  --ink-50: rgb(var(--ink-rgb) / 0.5);
-  --ink-40: rgb(var(--ink-rgb) / 0.4);
+  --bg: var(--night);
+  --bg2: #0d0f14; /* raised surface: tiles and panels */
+  --ink: var(--fog);
+  --haze: rgb(var(--ink-rgb) / 0.6); /* secondary text, 6.4:1 on the ground */
   --ink-20: rgb(var(--ink-rgb) / 0.2);
-  --ink-10: rgb(var(--ink-rgb) / 0.1);
+  --hair: rgb(var(--ink-rgb) / 0.11); /* rules and borders */
 
   /* Fluid grid + spacing, 1440 reference. */
-  --margin: max(1rem, calc(40 / 1440 * 100vw));
+  --margin: clamp(16px, 4.2vw, 64px);
   --gap: max(0.625rem, calc(24 / 1440 * 100vw));
-  --s-xs: max(0.5rem, calc(12 / 1440 * 100vw));
-  --s-sm: max(0.75rem, calc(16 / 1440 * 100vw));
-  --s-md: max(1rem, calc(24 / 1440 * 100vw));
-  --s-lg: max(1.5rem, calc(32 / 1440 * 100vw));
-  --s-xl: max(2rem, calc(48 / 1440 * 100vw));
-  --s-2xl: max(3rem, calc(64 / 1440 * 100vw));
   --sec-sm: max(2.5rem, calc(80 / 1440 * 100vw));
   --sec-md: max(3.75rem, calc(120 / 1440 * 100vw));
   --sec-lg: max(5rem, calc(160 / 1440 * 100vw));
   --sec-xl: max(6.25rem, calc(200 / 1440 * 100vw));
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   color-scheme: dark;
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  line-height: 1.5;
+  letter-spacing: 0;
   color: var(--ink);
   background-color: var(--bg);
   font-synthesis: none;
@@ -69,34 +55,8 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-[data-theme="light"] {
-  --bg-rgb: var(--c-off-white);
-  --ink-rgb: var(--c-off-black);
-  --bg2-rgb: var(--c-white);
-  color-scheme: light;
-}
-
-[data-theme="green"] {
-  --bg-rgb: var(--c-green);
-  --ink-rgb: var(--c-off-black);
-  --bg2-rgb: var(--c-white);
-  color-scheme: light;
-}
-
-[data-theme="pink"] {
-  --bg-rgb: var(--c-pink);
-  --ink-rgb: var(--c-off-black);
-  --bg2-rgb: var(--c-white);
-  color-scheme: light;
-}
-
-/* Scoped theme for a block inside another section (contact cards etc.) */
-.theme-dark { --bg-rgb: var(--c-dark); --ink-rgb: var(--c-off-white); --bg2-rgb: var(--c-black); }
-.theme-black { --bg-rgb: var(--c-black); --ink-rgb: var(--c-off-white); --bg2-rgb: var(--c-dark); }
-.theme-light { --bg-rgb: var(--c-off-white); --ink-rgb: var(--c-off-black); --bg2-rgb: var(--c-white); }
-
 * { box-sizing: border-box; }
-html { scroll-behavior: auto; scroll-padding-top: 5rem; /* focus scrolled into view clears the fixed nav pill (2.4.11) */ }
+html { scroll-behavior: auto; scroll-padding-top: 5rem; /* focus scrolled into view clears the fixed top bar (2.4.11) */ }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
@@ -107,11 +67,8 @@ body {
   min-height: 100vh;
   background-color: var(--bg);
   color: var(--ink);
-  transition: background-color 700ms var(--ease-out), color 700ms var(--ease-out);
   overflow-x: clip;
 }
-/* Scroll-scrubbed theme blend drives the colour itself; a timed fade would lag it. */
-.is-blending body { transition: color 700ms var(--ease-out); }
 
 ::selection { background: var(--ink); color: var(--bg); }
 
@@ -124,203 +81,140 @@ body {
   ul, ol { padding: 0; list-style: none; }
 }
 
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--dawn); outline-offset: 3px; border-radius: 6px; }
 /* A section that takes focus after in-page navigation is a reading position, not a control. */
 section[tabindex="-1"]:focus { outline: none; }
 
 /* ===================================================================
-   TYPE SCALE — Suisse-register grotesk. Display: bold caps, lh .8.
+   TYPE SCALE — mixed-case Schibsted Grotesk at 400–500. Headlines get
+   their weight from size and tight tracking, never from caps or bold.
    =================================================================== */
 
 .t-display {
-  font-family: var(--font-sans);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-  line-height: 0.82;
-  font-size: clamp(2.6rem, 0.5rem + 4.2vw, 7.2rem); /* sized so the three NL hero lines hold on one line each from 1024 up */
+  font-weight: 400;
+  letter-spacing: -0.032em;
+  line-height: 1.04;
+  font-size: clamp(2.125rem, 1.2rem + 3.2vw, 4rem);
+  overflow-wrap: break-word; /* a long Dutch compound still fits a 320px phone */
 }
-.t-display--hero { font-size: clamp(2.6rem, 0.25rem + 6.6vw, 7.25rem); text-wrap: balance; } /* the first promise runs all 12 columns and outranks every section title */
-.t-display-sm {
-  font-family: var(--font-sans);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-  line-height: 0.82;
-  font-size: clamp(3rem, 1.125rem + 3.75vw, 6.75rem);
-}
-.t-display-sm--zin { font-size: min(11vw, clamp(3rem, 1.125rem + 3.75vw, 6.75rem)); } /* a sentence, not a name: its longest word has to fit a 320px phone */
 .t-h2 {
   font-weight: 400;
   letter-spacing: -0.025em;
-  line-height: 0.95;
-  font-size: clamp(2rem, 0.75rem + 2.5vw, 4.5rem);
+  line-height: 1.1;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
 }
 .t-h3 {
   font-weight: 400;
   letter-spacing: -0.02em;
-  line-height: 1.02;
-  font-size: clamp(1.75rem, 0.8125rem + 1.88vw, 3.5rem);
+  line-height: 1.15;
+  font-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.125rem);
 }
 .t-h4 {
   font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-  font-size: clamp(1.5rem, 0.875rem + 1.25vw, 2.66rem);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.625rem);
 }
 .t-h6 {
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  font-size: clamp(1.125rem, 0.96875rem + 0.31vw, 1.39rem);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
 }
 .t-body-lg {
   font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  font-size: clamp(1.25rem, 0.9375rem + 0.63vw, 1.8rem);
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
 }
 .t-body-md {
   font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-  font-size: clamp(1rem, 0.6875rem + 0.63vw, 1.5625rem);
+  line-height: 1.55;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
 }
-.t-body {
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.4;
-  font-size: clamp(0.9375rem, 0.85rem + 0.2vw, 1.14rem);
-}
-.t-body-sm {
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.5;
-  font-size: clamp(0.8125rem, 0.72rem + 0.18vw, 1.02rem);
-}
+.t-body { font-weight: 400; line-height: 1.55; font-size: 1rem; }
+.t-body-sm { font-weight: 400; line-height: 1.5; font-size: 0.875rem; }
 
-/* Mono: the site's UI voice — labels, nav, tags, buttons, meta. */
+/* Mono is for small readouts only: client, status, viewport, clock. Sentence case; never a headline or a button. */
 .t-mono {
   font-family: var(--font-mono);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0;
+  font-weight: 300;
+  letter-spacing: 0.01em;
   line-height: 1.6;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
-.t-mono-sm { font-family: var(--font-mono); text-transform: uppercase; font-size: 0.6875rem; line-height: 1.8; font-weight: 500; letter-spacing: 0; } /* 11px floor: the caption step differs from .t-mono by weight, not by shrinking */
-.t-mono-md { font-family: var(--font-mono); text-transform: uppercase; font-size: 0.75rem; line-height: 1.6; letter-spacing: 0; }
-.t-code { font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.7; letter-spacing: 0; }
-
-/* Bracketed label: [ label ] — the brackets are typeset, not borders. */
-.bracket::before { content: "[ "; }
-.bracket::after { content: " ]"; }
-.paren::before { content: "( "; }
-.paren::after { content: " )"; }
+.muted { color: var(--haze); }
 
 /* ===================================================================
    LAYOUT
    =================================================================== */
 
-/* Full-bleed on the --margin gutter; overrides Tailwind's breakpoint max-width on `container`. */
+/* Full-bleed on the --margin gutter (the top bar uses the same one); overrides Tailwind's breakpoint max-width on `container`. */
 .container { padding-left: var(--margin); padding-right: var(--margin); width: 100%; max-width: none; }
 .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
-.hairline { height: 1px; background: var(--ink-20); }
+.hairline { height: 1px; background: var(--hair); }
 
 /* ===================================================================
    COMPONENTS
    =================================================================== */
 
-/* Chip / tag — black block, mono text. */
+/* Readout pill: groep, herkomst and status. A live werkstuk carries the dawn dot. */
 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
   font-family: var(--font-mono);
+  font-weight: 300;
   font-size: 0.6875rem;
-  line-height: 1;
-  font-weight: 500;
-  text-transform: uppercase;
-  padding: 0.4rem 0.5rem;
-  background: var(--bg2);
-  color: var(--ink);
-  border-radius: 2px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--haze);
   white-space: nowrap;
 }
-[data-theme="light"] .chip, [data-theme="green"] .chip, [data-theme="pink"] .chip, .theme-light .chip {
-  background: rgb(var(--c-off-black));
-  color: rgb(var(--c-off-white));
-}
-/* Groep chip is outlined so the three chip kinds (groep · herkomst · status) read as two facts, not one. */
-.chip--groep, [data-theme="light"] .chip--groep, [data-theme="green"] .chip--groep, [data-theme="pink"] .chip--groep, .theme-light .chip--groep {
-  background: transparent;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink-50);
-}
+/* The groep reads as a different kind of fact than herkomst and status. */
+.chip--groep { color: var(--ink); }
+.chip--live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--dawn); }
 
-/* Outline button — mono, 1px, 4px radius, arrow ↗ typeset. */
+/* Buttons: 46px, 8px radius. One warm primary per view; everything else is the quiet one. */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  line-height: 1;
-  text-transform: uppercase;
-  padding: 1.125rem 1.25rem;
-  border: 1px solid var(--ink-50); /* 3:1 non-text contrast on every theme (1.4.11) */
-  border-radius: 4px;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  font-weight: 500;
+  white-space: nowrap;
   color: var(--ink);
-  background: transparent;
-  position: relative;
-  overflow: hidden;
-  transition: color 350ms var(--ease-out), border-color 350ms var(--ease-out);
-  isolation: isolate;
+  background: rgb(var(--ink-rgb) / 0.08);
+  transition: background-color 200ms, border-color 200ms, transform 120ms;
 }
-.btn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--ink);
-  transform: scaleY(0);
-  transform-origin: 50% 100%;
-  transition: transform 450ms var(--ease-out);
-  z-index: -1;
-}
-.btn:hover { color: var(--bg); border-color: var(--ink); }
-.btn:hover::before { transform: scaleY(1); transform-origin: 50% 0%; }
-.btn--solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.btn--solid::before { background: var(--bg2); }
-.btn--solid:hover { color: var(--ink); }
-.btn .arrow { display: inline-block; transition: transform 350ms var(--ease-out); }
-.btn:hover .arrow { transform: translate(2px, -2px); }
+.btn:hover { background: rgb(var(--ink-rgb) / 0.15); border-color: rgb(var(--ink-rgb) / 0.22); }
+.btn:active { transform: scale(0.97); }
+.btn--solid { background: var(--dawn); color: var(--night); border-color: transparent; }
+.btn--solid:hover { background: #fff4e2; border-color: transparent; }
+.btn--icon { width: 46px; padding: 0; }
 
-/* Contact card — the "avatar + label" block. */
-.card {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  background: rgb(var(--c-black));
-  color: rgb(var(--c-off-white));
-  border-radius: 4px;
-  padding: 0.5rem 1.25rem 0.5rem 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  text-transform: uppercase;
-  transition: background 350ms var(--ease-out), color 350ms var(--ease-out);
-}
-.card:hover { background: rgb(var(--c-off-white)); color: rgb(var(--c-off-black)); }
-.card .avatar {
-  width: 2.5rem; height: 2.5rem; border-radius: 3px; overflow: hidden; flex-shrink: 0;
-  display: grid; place-items: center; background: rgb(var(--c-dark));
-}
+/* Text link: a second action beside a button. */
+.hz-link { padding: 10px 0 4px; font-weight: 500; border-bottom: 1px solid rgb(var(--ink-rgb) / 0.3); transition: border-color 200ms; }
+.hz-link:hover, .hz-link:focus-visible { border-bottom-color: var(--ink); }
 
-/* Text mask reveal: each line/word sits in an overflow-hidden box. */
-.rv { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; text-indent: 0; }
-.rv > span { display: inline-block; } /* no standing will-change: GSAP promotes each word only while it moves */
+/* Raised panel: the About facts and the diagram. */
+.surface { background: var(--bg2); border: 1px solid var(--hair); border-radius: 8px; }
 
-/* Media hover — image strip tiles. */
-.tile { border-radius: 4px; overflow: hidden; background: var(--bg2); flex-shrink: 0; }
-.tile-value { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; hyphens: auto; }
-.tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out), filter 600ms var(--ease-out); }
+/* Media tiles — the image strip of a work row and the case-page plates. */
+.tile { border-radius: 6px; overflow: hidden; background: var(--bg2); flex-shrink: 0; }
+.tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
 .row:hover .tile img { transform: scale(1.04); }
+/* Spec tile: a scope-fact where a werkstuk has no image to show. */
+.tile--spec { box-shadow: inset 0 0 0 1px var(--hair); }
+.tile-value { font-size: 0.8125rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; hyphens: auto; }
 /* Artefact tile: an uitsnede is shown whole, never cropped (CONTEXT.md, ADR-0005).
    No mat — the capture is the tile, hugging its own ratio; an inset hairline drawn
    over it keeps a dark capture's edge on the dark page without adding a frame. */
@@ -347,152 +241,143 @@ figure .tile--artefact img { width: auto; max-width: 100%; height: auto; max-hei
   .shots figure img, .shots figure.is-portrait img { width: auto; height: auto; max-height: clamp(14rem, 40vh, 24rem); max-width: none; }
 }
 
-/* Hero signal readout + pause — a typeset mono control, no chrome of its own. */
-.hero-pause { min-height: 24px; padding: 0 0.25rem; opacity: 0.72; transition: opacity 250ms var(--ease-out); }
-.hero-pause:hover, .hero-pause[aria-pressed="true"] { opacity: 1; }
-
-/* Proof tile — fixed black like every tile; inverts on hover like the contact card.
-   The hairline keeps its edge when the theme flips to dark under it. */
-.proof {
-  display: block; border-radius: 4px; padding: 1rem 1rem 0.875rem; border: 1px solid var(--ink-20);
-  background: rgb(var(--c-black)); color: rgb(var(--c-off-white));
-  transition: background-color 350ms var(--ease-out), color 350ms var(--ease-out);
-}
-.proof:hover { background: rgb(var(--c-off-white)); color: rgb(var(--c-off-black)); border-color: rgb(var(--c-off-black) / 0.5); }
-.proof .paren { transition: transform 350ms var(--ease-out); }
-.proof:hover .paren { transform: translateX(-4px); }
-/* Static variant — the systems a dashboard can pull together; not a link, so no hover swap. */
-.proof-static, .proof-static:hover { background: rgb(var(--c-black)); color: rgb(var(--c-off-white)); border-color: var(--ink-20); }
+/* Proof tile: the werkstuk that backs an oplossing. A link lifts its edge on hover; the static variant does not. */
+.proof { display: block; padding: 1rem 1rem 1.125rem; background: var(--bg2); border: 1px solid var(--hair); border-radius: 8px; transition: border-color 200ms; }
+a.proof:hover { border-color: rgb(var(--ink-rgb) / 0.28); }
+.proof-title { display: inline-block; border-bottom: 1px solid rgb(var(--ink-rgb) / 0.3); transition: border-color 200ms; }
+a.proof:hover .proof-title, a.proof:focus-visible .proof-title { border-bottom-color: var(--ink); }
 
 /* Work groups — the groep is a header above its rows. */
 .groep + .groep { margin-top: var(--sec-sm); }
 
-/* Work row */
-.row { border-top: 1px solid var(--ink-20); overflow-x: clip; } /* strips run past the viewport edge, never widen the page */
-.row:last-child { border-bottom: 1px solid var(--ink-20); }
+/* Ruled row: a werkstuk in the work list, a problem in Oplossingen. */
+.row { border-top: 1px solid var(--hair); overflow-x: clip; } /* strips run past the viewport edge, never widen the page */
+.row:last-child { border-bottom: 1px solid var(--hair); }
 .row .strip { transition: transform 700ms var(--ease-out); }
 .row .strip, .row .strip-h { height: 7.5rem; }
 .row--compact .strip, .row--compact .strip-h { height: 5rem; }
 .row:hover .strip { transform: translateX(-1.5rem); }
-.row .vp { display: none; }
-.row:hover .vp { display: inline; }
+.row-view { color: var(--haze); transition: color 200ms; }
+.row a:hover .row-view, .row a:focus-visible .row-view { color: var(--ink); }
 @media (max-width: 1023px) { .row .strip { overflow-x: auto; scrollbar-width: none; } .row:hover .strip { transform: none; } }
-
-/* Hero meta bar — the last row of the hero's flow, so a tall hero (short phones,
-   wrapped bar) pushes it down instead of laying it over the CTA. */
-.bottombar { position: relative; z-index: 1; }
-
-/* Live clock dot */
-@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-.dot { display: inline-block; width: 0.4em; height: 0.4em; border-radius: 50%; background: var(--signal); animation: blink 1.6s ease-in-out infinite; }
-
-/* Nav bar */
-.navbar {
-  background: rgb(var(--c-black) / 0.92);
-  color: rgb(var(--c-off-white));
-  border: 1px solid rgb(var(--c-off-white) / 0.08);
-  border-radius: 4px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-[data-theme="light"] .navbar, [data-theme="green"] .navbar, [data-theme="pink"] .navbar {
-  background: rgb(var(--c-off-white) / 0.92);
-  color: rgb(var(--c-off-black));
-  border-color: rgb(var(--c-off-black) / 0.12);
-}
-.side-card {
-  background: rgb(var(--c-black) / 0.92);
-  color: rgb(var(--c-off-white));
-  border-radius: 4px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-[data-theme="light"] .side-card, [data-theme="green"] .side-card, [data-theme="pink"] .side-card {
-  background: rgb(var(--c-off-white) / 0.92);
-  color: rgb(var(--c-off-black));
-  box-shadow: inset 0 0 0 1px rgb(var(--c-off-black) / 0.12); /* the navbar's own edge; off-white on off-white had none */
-}
-
-/* Without backdrop-filter (old engines, reduced transparency) the bars go fully opaque. */
-@supports not (backdrop-filter: blur(1px)) {
-  .navbar, .side-card { background: rgb(var(--c-black)); }
-  [data-theme="light"] .navbar, [data-theme="green"] .navbar, [data-theme="pink"] .navbar,
-  [data-theme="light"] .side-card, [data-theme="green"] .side-card, [data-theme="pink"] .side-card { background: rgb(var(--c-off-white)); }
-}
-
-/* Menu dropdown (inside the pill) */
-.navbar { position: relative; }
-.navbar > div:first-child { position: relative; }
-.menu-scrim {
-  position: fixed; inset: 0; z-index: 99; pointer-events: none;
-  background: rgb(0 0 0 / 0.4);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  opacity: 0; transition: opacity 500ms var(--ease-out);
-}
-.menu-scrim.is-open { opacity: 1; pointer-events: auto; }
-.menu-row { position: relative; }
-.menu-row::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px;
-  background: currentColor; opacity: 0.12;
-  transform: scaleX(0); transform-origin: left;
-  transition: transform 500ms var(--ease-out) calc(var(--i) * 45ms + 60ms);
-}
-.navbar.is-open .menu-row::before { transform: scaleX(1); }
-.menu-link {
-  position: relative; opacity: 0; transform: translateY(6px);
-  transition: opacity 350ms var(--ease-out) calc(var(--i) * 45ms + 60ms), transform 500ms var(--ease-out) calc(var(--i) * 45ms + 60ms), background-color 250ms var(--ease-out);
-}
-.navbar.is-open .menu-link { opacity: 1; transform: none; }
-.menu-link:hover { background: rgb(255 255 255 / 0.08); }
-[data-theme="light"] .menu-link:hover, [data-theme="green"] .menu-link:hover { background: rgb(0 0 0 / 0.06); }
-/* pixel glyph on the right: a 3x3 dotted square, ala lamalama's nav icons */
-.pix { width: 10px; height: 10px; flex-shrink: 0; opacity: 0.35;
-  background-image: radial-gradient(currentColor 1px, transparent 1.2px); background-size: 4px 4px; background-position: 1px 1px;
-  transition: opacity 250ms var(--ease-out); }
-.menu-link:hover .pix { opacity: 1; }
-/* burger → single line */
-.burger span { transition: transform 350ms var(--ease-out), opacity 250ms var(--ease-out); transform-origin: center; }
-.navbar.is-open .burger span:nth-child(1) { transform: translateY(5px) scaleX(0); opacity: 0; }
-.navbar.is-open .burger span:nth-child(3) { transform: translateY(-5px) scaleX(0); opacity: 0; }
-.side-card--contact { background: rgb(var(--c-off-white) / 0.92); color: rgb(var(--c-off-black)); }
-.side-card--contact:hover { background: rgb(var(--c-white)); }
-
-/* Cursor label — a black mono tag hanging off the pointer (bottom-left corner on
-   the tip) over [data-cursor] targets; fixed black like every chip. */
-.cursor-label {
-  position: fixed; left: 0; top: 0; z-index: 110; pointer-events: none;
-  opacity: 0; transition: opacity 180ms var(--ease-out);
-}
-.cursor-label.is-on { opacity: 1; }
-.cursor-label > span {
-  display: flex; align-items: center; height: 22px; padding: 0 8px; width: max-content;
-  transform: translateY(-100%);
-  background: rgb(var(--c-black)); color: rgb(var(--c-off-white));
-  font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; line-height: 1; white-space: pre;
-}
-[data-theme="light"] .cursor-label > span, [data-theme="green"] .cursor-label > span, [data-theme="pink"] .cursor-label > span {
-  background: rgb(var(--c-off-black)); color: rgb(var(--c-off-white));
-}
-@media (pointer: coarse) { .cursor-label { display: none; } }
-
-/* Cursor trail — the halftone wake the pointer leaves (CursorTrail.tsx). Above
-   the sections, below the bottom bar, menu and nav. */
-.cursor-trail { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 70; pointer-events: none; }
-@media (pointer: coarse) { .cursor-trail { display: none; } }
 
 /* Dither canvas */
 .dither { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .dither-src { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
-/* Case overlay surface scroll */
+/* Case page: scroll surface and the chrome that floats over it. */
 .cs-surface { scrollbar-gutter: stable; }
+.cs-chrome .btn:not(.btn--solid) { background: rgb(13 15 20 / 0.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.cs-chrome .btn:not(.btn--solid):hover { background: rgb(28 31 38 / 0.92); }
+/* A phone has no room for the booking button beside "Terug naar werk"; the page's own CTA below the text carries it. */
+@media (max-width: 479px) { .cs-chrome .btn--solid { display: none; } }
 
 /* Skip link */
-.skip-link { position: absolute; left: 1rem; top: -100%; z-index: 1000; padding: 0.75rem 1rem; background: var(--ink); color: var(--bg); }
+.skip-link { position: absolute; left: 1rem; top: -100%; z-index: 1000; padding: 0.75rem 1rem; border-radius: 8px; background: var(--ink); color: var(--bg); }
 .skip-link:focus { top: 1rem; }
 
+/* ===================================================================
+   TOP BAR — clear over the hero, takes the page ground after it.
+   =================================================================== */
+
+.hz-nav { position: fixed; inset: 0 0 auto 0; z-index: 100; color: var(--ink); border-bottom: 1px solid transparent; transition: background-color 300ms, border-color 300ms; }
+.hz-nav.is-solid { background: rgb(var(--bg-rgb) / 0.74); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom-color: var(--hair); }
+/* Open menu: near-opaque, so the links never sit on the hero's light. */
+.hz-nav.is-open { background: rgb(var(--bg-rgb) / 0.94); }
+@supports not (backdrop-filter: blur(1px)) { .hz-nav.is-solid { background: var(--bg); } }
+.hz-nav-bar { height: 64px; padding: 0 var(--margin); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.hz-brand { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.035em; white-space: nowrap; }
+.hz-brand-mark { width: 18px; height: 1px; background: var(--dawn); }
+.hz-nav-links { display: flex; gap: clamp(18px, 2.4vw, 36px); font-size: 0.9375rem; }
+.hz-nav-links a { color: var(--haze); padding: 8px 0; transition: color 200ms; }
+.hz-nav-links a:hover, .hz-nav-links a:focus-visible { color: var(--ink); }
+.hz-nav-end { justify-self: end; display: flex; align-items: center; gap: 18px; }
+.hz-nav-end .t-mono { font-size: 0.6875rem; letter-spacing: 0.06em; }
+.hz-nav-cta { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 8px; font-size: 0.9375rem; font-weight: 500; white-space: nowrap; background: rgb(var(--ink-rgb) / 0.08); border: 1px solid var(--hair); transition: background-color 200ms, border-color 200ms, transform 120ms; }
+.hz-nav-cta:hover { background: rgb(var(--ink-rgb) / 0.15); border-color: rgb(var(--ink-rgb) / 0.22); }
+.hz-nav-cta:active { transform: scale(0.97); }
+.hz-burger { display: none; width: 44px; height: 44px; margin-right: -13px; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.hz-burger span { width: 18px; height: 1px; background: currentColor; transition: transform 300ms var(--ease-settle); }
+.hz-nav.is-open .hz-burger span:first-child { transform: translateY(3.5px) rotate(45deg); }
+.hz-nav.is-open .hz-burger span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+.hz-menu { display: none; }
+@media (max-width: 1023px) {
+  .hz-nav-bar { grid-template-columns: 1fr auto; }
+  .hz-nav-links, .hz-nav-cta { display: none; }
+  .hz-burger { display: flex; }
+  .hz-menu { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 450ms var(--ease-settle); }
+  .hz-nav.is-open .hz-menu { grid-template-rows: 1fr; }
+  .hz-menu-body { min-height: 0; overflow: hidden; }
+  .hz-menu nav { display: flex; flex-direction: column; padding: 4px var(--margin) 0; }
+  .hz-menu nav a { display: flex; align-items: center; min-height: 52px; font-size: 1.25rem; letter-spacing: -0.015em; border-top: 1px solid var(--hair); }
+  .hz-menu-foot { display: flex; flex-direction: column; gap: 10px; padding: 20px var(--margin) 24px; border-top: 1px solid var(--hair); }
+  .hz-menu-mail { align-self: center; padding: 10px 0; font-family: var(--font-mono); font-weight: 300; font-size: 0.75rem; color: var(--haze); }
+}
+
+/* ===================================================================
+   HERO — a 175svh scroll track around a sticky viewport. The horizon
+   is a WebGL2 shader (lib/horizon.ts); the second headline line swaps
+   its word through particles.
+   =================================================================== */
+
+.hz-hero { position: relative; height: 175vh; height: 175svh; }
+.hz-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+/* No WebGL2: the horizon stays as a plain line. */
+.hz-stage.no-gl { background: linear-gradient(90deg, transparent, var(--dawn) 50%, transparent) 50% 75% / 84% 1px no-repeat; }
+.hz-canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.hz-content { position: relative; z-index: 2; width: 100%; max-width: 62rem; padding: 0 24px; margin-top: -11vh; text-align: center; will-change: transform, opacity, filter; }
+
+.hz-title { font-weight: 400; font-size: clamp(2.375rem, 1.1rem + 4.6vw, 5rem); line-height: 1.03; letter-spacing: -0.032em; }
+.hz-line { display: block; }
+.hz-swap { position: relative; display: inline-block; white-space: nowrap; }
+.hz-swap-text { display: inline-block; }
+.hz-swap-canvas { position: absolute; left: 50%; top: 0; max-width: none; transform: translateX(-50%); pointer-events: none; }
+
+.hz-lede { max-width: 33rem; margin: 1.6rem auto 0; color: var(--haze); font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem); line-height: 1.55; text-wrap: pretty; }
+.hz-actions { margin-top: 2.1rem; display: flex; flex-wrap: wrap; gap: 14px 26px; justify-content: center; align-items: center; }
+.hz-avail { margin-top: 1.9rem; display: inline-flex; align-items: center; gap: 10px; padding: 7px 13px 7px 11px; border: 1px solid var(--hair); border-radius: 999px; background: rgb(var(--bg-rgb) / 0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-family: var(--font-mono); font-weight: 300; font-size: 0.6875rem; letter-spacing: 0.01em; color: rgb(var(--ink-rgb) / 0.78); }
+.hz-avail-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dawn); }
+
+/* Corner readouts: decorative, hidden from assistive tech. The one place mono runs in capitals. */
+.hz-hud { position: absolute; z-index: 2; font-family: var(--font-mono); font-weight: 300; font-size: 0.6875rem; line-height: 1.7; letter-spacing: 0.06em; text-transform: uppercase; color: rgb(var(--ink-rgb) / 0.5); font-variant-numeric: tabular-nums; }
+.hz-hud-tl { top: 104px; left: var(--margin); }
+.hz-hud-tr { top: 104px; right: var(--margin); text-align: right; }
+.hz-hud-bl { bottom: 28px; left: var(--margin); }
+.hz-motion { position: absolute; z-index: 3; bottom: 20px; right: var(--margin); height: 32px; padding: 0 12px; border: 1px solid var(--hair); border-radius: 8px; background: rgb(var(--bg-rgb) / 0.5); font-family: var(--font-mono); font-weight: 300; font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: rgb(var(--ink-rgb) / 0.72); transition: color 200ms, border-color 200ms, background-color 200ms; }
+.hz-motion:hover { color: var(--ink); border-color: rgb(var(--ink-rgb) / 0.28); background: rgb(var(--bg-rgb) / 0.8); }
+
+/* One load sequence: the line draws in the shader first, then the words settle. */
+.hz-hero [data-in] { opacity: 0; transform: translateY(14px); filter: blur(8px); }
+.hz-hero.is-ready [data-in] { animation: hz-settle 950ms var(--ease-settle) both; animation-delay: calc(1050ms + var(--i, 0) * 90ms); }
+@keyframes hz-settle { to { opacity: 1; transform: none; filter: none; } }
+
+/* ===================================================================
+   CLOSE — Contact answers the hero: centred again, and the warm line
+   returns under the words as the page's last horizon. The colophon
+   sits below it.
+   =================================================================== */
+
+.hz-close { padding-top: var(--sec-lg); text-align: center; }
+.hz-close-line { width: 84%; height: 1px; margin: var(--sec-md) auto 0; background: linear-gradient(90deg, transparent, var(--dawn) 50%, transparent); }
+.hz-close-body { display: flex; flex-direction: column; align-items: center; }
+
+@media (max-width: 760px) {
+  .hz-hud { display: none; }
+  .hz-content { margin-top: -9vh; padding: 0 20px; }
+}
+@media (pointer: coarse) {
+  .hz-nav-cta, .hz-motion { height: 44px; }
+}
+@media (max-height: 620px) {
+  .hz-content { margin-top: -4vh; }
+  .hz-title { font-size: clamp(2rem, 1rem + 3.4vw, 3.25rem); }
+  .hz-hero .hz-lede { margin-top: 1rem; }
+  .hz-hero .hz-actions { margin-top: 1.25rem; }
+  .hz-hero .hz-avail { margin-top: 1rem; }
+  .hz-hud { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .dot { animation: none; }
-  .btn::before, .btn, .tile img, .row .strip, .proof, .proof .paren, .menu-row::before, .menu-link, .menu-scrim, .burger span, .hero-pause { transition: none; }
-  body { transition: none; }
+  .hz-hero [data-in] { opacity: 1; transform: none; filter: none; animation: none; }
+  .hz-nav, .hz-nav-cta, .hz-nav-links a, .hz-burger span, .hz-menu, .hz-link, .hz-motion,
+  .btn, .tile img, .row .strip, .row-view, .proof, .proof-title { transition: none; }
 }

@@ -5,13 +5,21 @@
   },
   "hero": {
     "headline": {
+      "nl": "Ik automatiseer je",
+      "en": "I automate your"
+    },
+    "woorden": {
       "nl": [
-        "Ik koppel je systemen",
-        "en zet AI aan het werk."
+        "orders",
+        "voorraad",
+        "facturen",
+        "rapportages"
       ],
       "en": [
-        "I connect your systems",
-        "and put AI to work."
+        "orders",
+        "stock",
+        "invoices",
+        "reports"
       ]
     },
     "practice": {

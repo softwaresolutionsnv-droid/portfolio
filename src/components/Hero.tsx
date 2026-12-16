@@ -1,94 +1,146 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { BottomBar } from './BottomBar';
-import { CodeField } from './CodeField';
-import { Mono, Reveal } from './Reveal';
-import { kennismakingLink, siteContent } from '../lib/content';
-import { useLoc, useT } from '../lib/i18n';
-import { gsap, reducedMotion } from '../lib/motion';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { availabilityCopy } from '../lib/availability';
+import { kennismakingLink, opensInPlace, siteContent } from '../lib/content';
+import { startHorizon, type Horizon } from '../lib/horizon';
+import { useLang, useLoc, useT } from '../lib/i18n';
+import { focusSection, reducedMotion, scrollToId } from '../lib/motion';
+
+/** Stagger slot of the load sequence (see `.hz-hero [data-in]`). */
+const slot = (i: number) => ({ '--i': i }) as CSSProperties;
+
+/** Amsterdam wall clock for the corner readout; it holds still while motion is paused. */
+function Clock({ paused }: { paused: boolean }) {
+  const [now, setNow] = useState('--:--:--');
+  useEffect(() => {
+    const fmt = new Intl.DateTimeFormat('nl-NL', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+      timeZone: 'Europe/Amsterdam',
+    });
+    const tick = () => setNow(fmt.format(new Date()));
+    tick();
+    if (paused) return;
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [paused]);
+  return <>{now}</>;
+}
 
 /**
- * Hero — a wall of code rises behind the offer while a shape lights up out of
- * its cells: a pipeline, then the silhouette, then nothing (CodeField). A mono
- * readout counts the share of the shape that is lit. The offer runs the full
- * width in display caps; beneath it the practice line and the one primary
- * action. Scrolling away splits the two headline lines while the shape falls
- * back into the wall. One pause control stops every loop in the hero
- * (WCAG 2.2.2).
+ * Hero — a horizon. One warm line at three-quarter height with cool threads
+ * running to the viewer under it (lib/horizon.ts). On load the line draws
+ * out, opens, and the copy settles. The second headline line swaps its word
+ * through particles. The section is a tall scroll track around a sticky
+ * viewport: scrolling lifts the line out of frame and blurs the copy away
+ * before the next section arrives. One control pauses every loop (WCAG 2.2.2).
  */
 export function Hero() {
   const t = useT();
   const loc = useLoc();
-  const section = useRef<HTMLElement>(null);
-  const copy = useRef<HTMLDivElement>(null);
-  const pct = useRef<HTMLSpanElement>(null);
-  const [paused, setPaused] = useState(false);
+  const { lang } = useLang();
+  const track = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const swap = useRef<HTMLSpanElement>(null);
+  const engine = useRef<Horizon | null>(null);
+  const [paused, setPaused] = useState(reducedMotion);
 
-  const onSignal = useCallback((p: number) => {
-    if (pct.current) pct.current.textContent = String(Math.round(p * 100)).padStart(3, '0');
-  }, []);
+  const lead = loc(siteContent.hero.headline);
+  const words = loc(siteContent.hero.woorden);
+  const sentence = `${lead} ${new Intl.ListFormat(lang, { type: 'conjunction' }).format(words)}.`;
+  const status = availabilityCopy(siteContent.availability, lang);
 
-  /* exit: the two lines part as the hero scrolls away */
   useLayoutEffect(() => {
-    const el = section.current;
-    if (!el || reducedMotion()) return;
-    const lines = el.querySelectorAll<HTMLElement>('h1 > .rv');
-    if (lines.length < 2) return;
-    const tween = gsap.timeline({
-      scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: 0.6 },
+    if (!track.current || !stage.current || !canvas.current || !content.current || !swap.current) return;
+    const horizon = startHorizon({
+      track: track.current,
+      stage: stage.current,
+      canvas: canvas.current,
+      content: content.current,
+      swap: swap.current,
     });
-    lines.forEach((line, i) => {
-      tween.to(line, { xPercent: i % 2 ? 14 : -14, ease: 'none' }, 0);
-    });
+    engine.current = horizon;
     return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      horizon.destroy();
+      engine.current = null;
     };
   }, []);
 
+  // The engine owns the swapping word; a language switch hands it the new list.
+  useLayoutEffect(() => {
+    engine.current?.setWords(words);
+  }, [words]);
+
+  useEffect(() => {
+    engine.current?.setPaused(paused);
+  }, [paused]);
+
+  const toWork = (e: MouseEvent) => {
+    if (!opensInPlace(e)) return;
+    e.preventDefault();
+    focusSection('work');
+    scrollToId('work');
+  };
+
   return (
-    <section
-      ref={section}
-      id="hero"
-      className="relative min-h-[100svh] flex flex-col justify-end overflow-hidden"
-      aria-label={t.hero.eyebrow}
-    >
-      <CodeField className="absolute inset-0 w-full h-full pointer-events-none" safe={copy} onSignal={onSignal} paused={paused} />
+    <section ref={track} id="hero" className="hz-hero" aria-label={t.hero.eyebrow}>
+      <div ref={stage} className="hz-stage">
+        <canvas ref={canvas} className="hz-canvas" aria-hidden="true" />
 
-      <div ref={copy} className="container relative z-[1] pt-[32svh] sm:pt-32 pb-9">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-6">
-          <Mono bracket className="block">
-            {t.hero.eyebrow}
-          </Mono>
-          <div className="flex items-baseline gap-5">
-            <span className="t-mono tabular-nums" aria-hidden="true">
-              [ {t.hero.signaal} <span ref={pct}>000</span>% ]
-            </span>
-            <button
-              type="button"
-              className="t-mono hero-pause"
-              aria-pressed={paused}
-              aria-label={paused ? t.hero.speel : t.hero.pauze}
-              onClick={() => setPaused((p) => !p)}
-            >
-              <span aria-hidden="true">( {paused ? '▶' : '❚❚'} )</span>
-            </button>
-          </div>
+        {/* Corner readouts: decorative, the same facts are in the nav, About and Contact. */}
+        <div className="hz-hud hz-hud-tl" aria-hidden="true">
+          {t.hero.eyebrow}
+          <br />
+          {t.hero.role}
         </div>
-        <Reveal as="h1" lines={loc(siteContent.hero.headline)} className="t-display t-display--hero" />
+        <div className="hz-hud hz-hud-tr" aria-hidden="true">
+          {t.hero.city}
+          <br />
+          <Clock paused={paused} />
+        </div>
+        <div className="hz-hud hz-hud-bl" aria-hidden="true">
+          {t.hero.horizon}
+          <br />
+          {t.hero.ooghoogte}
+        </div>
 
-        <div className="grid-12 gap-y-9 items-end mt-8 lg:mt-12">
-          <div className="col-span-12 lg:col-span-6">
-            <Reveal as="p" className="t-body-lg" delay={0.35} style={{ maxWidth: '36ch' }}>
-              {loc(siteContent.hero.practice)}
-            </Reveal>
-            <a {...kennismakingLink(t.nav.subjectCall)} className="btn btn--solid whitespace-nowrap mt-7">
-              {t.nav.planCall} <span className="arrow" aria-hidden="true">↗</span>
+        <div ref={content} className="hz-content">
+          <h1 className="hz-title">
+            <span className="sr-only">{sentence}</span>
+            <span className="hz-line" aria-hidden="true" data-in style={slot(0)}>
+              {lead}
+            </span>
+            <span className="hz-line" aria-hidden="true" data-in style={slot(1)}>
+              <span ref={swap} className="hz-swap">
+                <span className="hz-swap-text" />
+                <canvas className="hz-swap-canvas" />
+              </span>
+            </span>
+          </h1>
+          <p className="hz-lede" data-in style={slot(3)}>
+            {loc(siteContent.hero.practice)}
+          </p>
+          <div className="hz-actions" data-in style={slot(4)}>
+            <a {...kennismakingLink(t.nav.subjectCall)} className="btn btn--solid">
+              {t.nav.planCall}
+            </a>
+            <a href="#work" onClick={toWork} className="hz-link">
+              {t.hero.bekijkWerk}
             </a>
           </div>
+          <p className="hz-avail" data-in style={slot(5)}>
+            <span className="hz-avail-dot" aria-hidden="true" />
+            {status.contact}
+          </p>
         </div>
-      </div>
 
-      <BottomBar />
+        <button type="button" className="hz-motion" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+          {paused ? t.hero.speel : t.hero.pauze}
+        </button>
+      </div>
     </section>
   );
 }

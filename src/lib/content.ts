@@ -122,7 +122,10 @@ type RuwWerkstuk = Omit<Werkstuk, 'image' | 'imageAlt' | 'gallery'> &
 export type SiteContent = {
   availability: Availability;
   hero: {
-    headline: LocalizedLines;
+    /** Vaste eerste regel van de kop. */
+    headline: Localized;
+    /** Wisselende tweede regel: het eerste woord staat er bij laden, de rest volgt via deeltjes. */
+    woorden: LocalizedLines;
     practice: Localized;
   };
   /** Probleem in de taal van de opdrachtgever + aanpak + het werkstuk dat het bewijst (CONTEXT.md: oplossing).

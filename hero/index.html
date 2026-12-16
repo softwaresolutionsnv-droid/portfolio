@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offing — software studio</title>
+<meta name="description" content="Offing is a small software studio. We take products from first sketch to production, and we stay on after launch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..600&family=Martian+Mono:wght@300..500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Palette. The shader reads --night, --glacier and --dawn, so these three recolor everything. */
+  --night:#06070a;
+  --fog:#eef0f3;
+  --glacier:#b7c8ff;
+  --dawn:#ffe2b8;
+  --haze:rgba(238,240,243,.6);
+  --hair:rgba(238,240,243,.11);
+  --sans:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Martian Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --gutter:clamp(16px,4.2vw,64px);
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--night);color:var(--fog);-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);font-size:1rem;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--dawn);outline-offset:3px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;left:16px;top:-56px;z-index:20;background:var(--dawn);color:var(--night);padding:8px 14px;border-radius:8px;font-weight:500;transition:top .2s var(--ease)}
+.skip:focus{top:12px}
+
+/* Nav */
+.nav{position:fixed;inset:0 0 auto 0;z-index:10;height:64px;padding:0 var(--gutter);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid transparent;transition:background-color .3s,border-color .3s}
+.nav.is-solid{background:rgba(6,7,10,.74);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom-color:var(--hair)}
+.brand{justify-self:start;display:inline-flex;align-items:center;gap:10px;font-size:1.25rem;font-weight:500;letter-spacing:-.035em}
+.brand-mark{width:18px;height:1px;background:var(--dawn)}
+.nav-links{display:flex;gap:clamp(18px,2.4vw,36px);font-size:.9375rem}
+.nav-links a{color:var(--haze);padding:8px 0;transition:color .2s}
+.nav-links a:hover,.nav-links a:focus-visible{color:var(--fog)}
+.nav-cta{justify-self:end;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:8px;font-size:.9375rem;font-weight:500;background:rgba(238,240,243,.08);border:1px solid var(--hair);transition:background-color .2s,border-color .2s,transform .12s}
+.nav-cta:hover{background:rgba(238,240,243,.15);border-color:rgba(238,240,243,.22)}
+.nav-cta:active{transform:scale(.97)}
+
+/* Hero: a 175vh scroll track with a sticky 100vh stage */
+.hero{position:relative;height:175vh;height:175svh}
+.hero-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
+/* No WebGL2: the horizon stays as a plain line */
+.hero-stage.no-gl{background:linear-gradient(90deg,transparent,var(--dawn) 50%,transparent) 50% 75% / 84% 1px no-repeat}
+.hero-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-content{position:relative;z-index:2;width:100%;max-width:62rem;padding:0 24px;margin-top:-11vh;text-align:center;will-change:transform,opacity,filter}
+
+.title{font-weight:400;font-size:clamp(2.375rem,1.1rem + 4.6vw,5rem);line-height:1.03;letter-spacing:-.032em}
+.title-line{display:block}
+.swap{position:relative;display:inline-block;white-space:nowrap}
+.swap-text{display:inline-block}
+.swap-canvas{position:absolute;left:50%;top:0;transform:translateX(-50%);pointer-events:none}
+
+.lede{max-width:33rem;margin:1.6rem auto 0;color:var(--haze);font-size:clamp(1rem,.95rem + .3vw,1.125rem);line-height:1.55;text-wrap:pretty}
+.actions{margin-top:2.1rem;display:flex;flex-wrap:wrap;gap:14px 26px;justify-content:center;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 22px;border-radius:8px;font-weight:500;background:var(--dawn);color:var(--night);transition:background-color .2s,transform .12s}
+.btn:hover{background:#fff4e2}
+.btn:active{transform:scale(.97)}
+.link{padding:10px 0 4px;font-weight:500;border-bottom:1px solid rgba(238,240,243,.3);transition:border-color .2s}
+.link:hover,.link:focus-visible{border-bottom-color:var(--fog)}
+.avail{margin-top:1.9rem;display:inline-flex;align-items:center;gap:10px;padding:7px 13px 7px 11px;border:1px solid var(--hair);border-radius:999px;background:rgba(6,7,10,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:var(--mono);font-weight:300;font-size:.6875rem;letter-spacing:.01em;color:rgba(238,240,243,.78)}
+.avail-dot{width:6px;height:6px;border-radius:50%;background:var(--dawn)}
+
+/* Corner instrument labels: decorative, hidden from assistive tech */
+.hud{position:absolute;z-index:2;font-family:var(--mono);font-weight:300;font-size:.6875rem;line-height:1.7;letter-spacing:.06em;text-transform:uppercase;color:rgba(238,240,243,.5);font-variant-numeric:tabular-nums}
+.hud-tl{top:104px;left:var(--gutter)}
+.hud-tr{top:104px;right:var(--gutter);text-align:right}
+.hud-bl{bottom:28px;left:var(--gutter)}
+.motion{position:absolute;z-index:3;bottom:20px;right:var(--gutter);height:32px;padding:0 12px;border:1px solid var(--hair);border-radius:8px;background:rgba(6,7,10,.5);font-family:var(--mono);font-weight:300;font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;color:rgba(238,240,243,.72);transition:color .2s,border-color .2s,background-color .2s}
+.motion:hover{color:var(--fog);border-color:rgba(238,240,243,.28);background:rgba(6,7,10,.8)}
+
+/* One load sequence: the line draws in the shader first, then the words settle */
+[data-in]{opacity:0;transform:translateY(14px);filter:blur(8px)}
+.is-ready [data-in]{animation:settle .95s var(--ease) both;animation-delay:calc(1.05s + var(--i,0) * .09s)}
+@keyframes settle{to{opacity:1;transform:none;filter:none}}
+
+/* Landing section after the dive */
+.work{max-width:75rem;margin:0 auto;padding:clamp(56px,9vw,128px) var(--gutter) 128px}
+.work h2{font-weight:400;font-size:clamp(1.75rem,1.2rem + 2vw,2.75rem);letter-spacing:-.025em;line-height:1.1}
+.work-list{list-style:none;padding:0;margin-top:40px;border-top:1px solid var(--hair)}
+.work-list li{display:grid;grid-template-columns:minmax(9rem,1fr) 2.2fr auto;gap:8px 32px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--hair)}
+.work-name{font-size:1.25rem;letter-spacing:-.015em}
+.work-what{color:var(--haze)}
+.work-year{font-family:var(--mono);font-weight:300;font-size:.75rem;color:var(--haze);font-variant-numeric:tabular-nums}
+
+@media (max-width:760px){
+  .nav{grid-template-columns:1fr auto}
+  .nav-links{display:none}
+  .hud-tl,.hud-tr,.hud-bl{display:none}
+  .hero-content{margin-top:-9vh;padding:0 20px}
+  .work-list li{grid-template-columns:1fr auto}
+  .work-what{grid-column:1 / -1;grid-row:2}
+}
+@media (pointer:coarse){
+  .nav-cta,.motion{height:44px}
+}
+@media (max-height:620px){
+  .hero-content{margin-top:-4vh}
+  .title{font-size:clamp(2rem,1rem + 3.4vw,3.25rem)}
+  .lede{margin-top:1rem}
+  .actions{margin-top:1.25rem}
+  .avail{margin-top:1rem}
+  .hud-tl,.hud-tr,.hud-bl{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  [data-in]{opacity:1;transform:none;filter:none;animation:none !important}
+  *{transition-duration:.01ms !important}
+}
+</style>
+<noscript><style>[data-in]{opacity:1;transform:none;filter:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#work">Skip to selected work</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Offing, home"><span class="brand-mark" aria-hidden="true"></span>offing</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#services">Services</a>
+    <a href="#studio">Studio</a>
+    <a href="#journal">Journal</a>
+  </nav>
+  <a class="nav-cta" href="#contact">Start a project</a>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero">
+    <div class="hero-stage" id="stage">
+      <canvas class="hero-canvas" id="gl" aria-hidden="true"></canvas>
+
+      <div class="hud hud-tl" aria-hidden="true">Offing studio<br>N 52°22′ · E 4°54′</div>
+      <div class="hud hud-tr" aria-hidden="true">Amsterdam<br><span id="clock">--:--:--</span></div>
+      <div class="hud hud-bl" aria-hidden="true">Horizon 4.7 km<br>at eye level</div>
+
+      <div class="hero-content" id="content">
+        <h1 class="title">
+          <span class="sr-only">We design and build mobile apps, web platforms, internal tools and design systems</span>
+          <span class="title-line" aria-hidden="true" data-in style="--i:0">We design and build</span>
+          <span class="title-line" aria-hidden="true" data-in style="--i:1"><span class="swap" id="swap"><span class="swap-text">mobile apps</span><canvas class="swap-canvas"></canvas></span></span>
+        </h1>
+        <p class="lede" data-in style="--i:3">Offing is a small software studio. We take products from first sketch to production, and we stay on after launch.</p>
+        <div class="actions" data-in style="--i:4">
+          <a class="btn" href="#contact">Start a project</a>
+          <a class="link" href="#work">See selected work</a>
+        </div>
+        <p class="avail" data-in style="--i:5"><span class="avail-dot" aria-hidden="true"></span>Booking new projects from March 2027</p>
+      </div>
+
+      <button class="motion" id="motion" type="button" aria-pressed="false">Pause motion</button>
+    </div>
+  </section>
+
+  <!-- Placeholder landing section so the scroll hand-off has somewhere to arrive -->
+  <section class="work" id="work" aria-labelledby="work-h">
+    <h2 id="work-h">Selected work</h2>
+    <ul class="work-list">
+      <li><span class="work-name">Harbor</span><span class="work-what">Dispatch app for a ferry operator, used on deck and in the office</span><span class="work-year">2026</span></li>
+      <li><span class="work-name">Tally</span><span class="work-what">Stock counts for forty shops, working offline in the basement</span><span class="work-year">2025</span></li>
+      <li><span class="work-name">Field Notes</span><span class="work-what">Inspection tool for a utilities crew, from photo to signed report</span><span class="work-year">2025</span></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(() => {
+'use strict';
+const WORDS = ['mobile apps', 'web platforms', 'internal tools', 'design systems'];
+
+const $ = id => document.getElementById(id);
+const stage = $('stage'), canvas = $('gl'), content = $('content'), nav = $('nav'), track = $('hero');
+const motionBtn = $('motion'), clock = $('clock');
+const huds = [...stage.querySelectorAll('.hud')];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root = getComputedStyle(document.documentElement);
+const rgb = name => { const n = parseInt(root.getPropertyValue(name).trim().slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+
+/* ---------- Shader: horizon of threads ---------- */
+const VERT = `#version 300 es
+in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
+const FRAG = `#version 300 es
+precision highp float;
+out vec4 outColor;
+uniform vec2 uRes; uniform vec2 uPtr;
+uniform float uTime, uIntro, uScroll, uDot;
+uniform vec3 uBg, uCool, uWarm;
+
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float hash1(float n){ return fract(sin(n * 91.345) * 47453.5453); }
+float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 4; i++){ s += a * vnoise(p); p = p * 2.02 + vec2(17.1, 9.2); a *= .5; } return s; }
+float b2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
+float b4(vec2 a){ return b2(.5 * a) * .25 + b2(a); }
+
+void main(){
+  vec2 frag = gl_FragCoord.xy;
+  vec2 p = (frag - .5 * uRes) / uRes.y;
+  float t = uTime;
+  float open = smoothstep(.22, 1., uIntro);
+  float sc = uScroll, se = sc * sc * (3. - 2. * sc);
+
+  // Horizon sits at 75% of the viewport height; scrolling lifts it out of frame.
+  float h = mix(-.25, .72, se);
+  float x = p.x - uPtr.x * .025;
+  float dy = p.y - h;
+  float d = max(-dy, 1e-4);
+  float below = step(dy, 0.);
+
+  // Load: a line draws outward from the vanishing point, then opens.
+  float L = max(mix(0., 2.4, smoothstep(0., .5, uIntro)), 1e-3);
+  float lenMask = 1. - smoothstep(L * .5, L, abs(x));
+  float taper = .10 + .90 * exp(-x * x * 3.4);
+
+  float core = exp(-abs(dy) * mix(1100., 420., open)) * taper * lenMask;
+  float up = exp(-max(dy, 0.) * mix(70., 15., open)) * .15;
+  float dn = exp(-max(-dy, 0.) * mix(70., 8., open)) * .19;
+  float bloom = mix(up, dn, below) * taper * lenMask * (.2 + .8 * open);
+  float hot = exp(-(x * x * 5. + dy * dy * 4200.)) * .55 * lenMask * (.3 + .7 * open);
+
+  // Threads: iso-lines of a warped depth field on a perspective plane.
+  float cam = mix(.10, .42, se);
+  float z = cam / d;
+  float wx = x * z;
+  float flow = t * .05 + se * 2.5;
+  float n = fbm(vec2(wx * .6, z * .45 - flow));
+  float v = z + flow * .6 + (n - .5) * mix(.3, 2.1, open) + .26 * sin(wx * 1.2 + t * .17 + z * .8);
+  float f = v * 16.;
+  float w = max(fwidth(f), 1e-4);
+  float id = floor(f);
+  float g = abs(fract(f) - .5);
+  float line = 1. - smoothstep(.45 * w, 1.45 * w, g);
+  float rnd = hash1(id);
+  float bright = .24 + .76 * pow(rnd, 3.);
+  float sp = fract(wx * .09 * (.6 + rnd) + rnd * 7. + t * (.04 + .09 * rnd));
+  bright += smoothstep(0., .03, sp) * (1. - smoothstep(.03, .30, sp)) * rnd * 1.1;
+  float dens = 1. - smoothstep(.35, .95, w);
+  float lines = line * bright * dens + (1. - dens) * .11;
+  float reveal = smoothstep(d * 2.4, d * 2.4 + .3, open * 1.05);
+  float threads = lines * (.11 + 1.2 * exp(-d * mix(5., 2.2, se))) * (.4 + .6 * taper) * reveal * below * lenMask;
+
+  // Sparse stars above the line.
+  vec2 sp2 = p * 64.; vec2 gi = floor(sp2); vec2 gf = fract(sp2) - .5;
+  float sr = hash(gi);
+  vec2 so = (vec2(hash(gi + 3.1), hash(gi + 8.7)) - .5) * .7;
+  float star = step(.982, sr) * (1. - smoothstep(.02, .11, length(gf - so)))
+    * (.55 + .45 * sin(t * (.6 + 2. * sr) + sr * 50.)) * smoothstep(.02, .2, dy) * open * .5;
+
+  float I = core * 1.3 + bloom + hot + threads;
+  I *= 1. - smoothstep(.72, 1., sc);
+  star *= 1. - smoothstep(.5, .9, sc);
+
+  // Ordered dither in the mid-tones, then grain.
+  float Ic = clamp(I, 0., 1.);
+  float dots = step(b4(frag / uDot), Ic * 1.1);
+  I = mix(I, I * (.5 + .8 * dots), .45 * (1. - smoothstep(.75, 1., Ic)));
+  I += (hash(frag + fract(t * .7) * 371.) - .5) * .035;
+  I = max(I, 0.);
+
+  // Warm at the line, cool away from it.
+  float warmth = exp(-abs(dy) * 13.) * taper;
+  vec3 lc = mix(uCool, uWarm, smoothstep(.1, .85, warmth));
+  vec3 col = uBg + lc * I * .95 + vec3(1.) * pow(I, 3.2) * .4;
+  col += mix(uCool, vec3(1.), .5) * star;
+  outColor = vec4(col, 1.);
+}`;
+
+const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+let U = null, dot = 2;
+if (gl) {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  try {
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    U = {}; for (const n of ['uRes', 'uPtr', 'uTime', 'uIntro', 'uScroll', 'uDot', 'uBg', 'uCool', 'uWarm']) U[n] = gl.getUniformLocation(prog, n);
+    gl.uniform3fv(U.uBg, rgb('--night')); gl.uniform3fv(U.uCool, rgb('--glacier')); gl.uniform3fv(U.uWarm, rgb('--dawn'));
+  } catch (err) { console.error('Hero shader failed:', err); U = null; }
+}
+if (!U) { stage.classList.add('no-gl'); canvas.hidden = true; }
+
+function resize() {
+  if (!U) return;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  // Cap the pixel count so large or dense displays stay smooth.
+  const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / (w * h)));
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  dot = Math.max(1, Math.round(1.5 * dpr));
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+
+/* ---------- Word that condenses out of particles ---------- */
+const swap = $('swap'), swapText = swap.querySelector('.swap-text'), wc = swap.querySelector('canvas'), wctx = wc.getContext('2d');
+const PAD = 48, STEP = 2;
+let geo = null, wi = 0, ph = 'hold', phT = 0;
+const DUR = { hold: 2.4, xout: .16, out: .7, in: .95, xin: .24 };
+
+function buildWords() {
+  const cs = getComputedStyle(swapText);
+  const size = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) || size * 1.03;
+  const font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+  const m = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const setFont = () => { m.font = font; if ('letterSpacing' in m) m.letterSpacing = cs.letterSpacing; m.fillStyle = '#fff'; m.textBaseline = 'alphabetic'; };
+  setFont();
+  const fm = m.measureText('Hg');
+  const asc = fm.fontBoundingBoxAscent || size * .8, desc = fm.fontBoundingBoxDescent || size * .2;
+  const baseY = PAD + (lh - (asc + desc)) / 2 + asc;
+  const shown = swapText.textContent;
+  const widths = WORDS.map(w => { swapText.textContent = w; return swapText.offsetWidth; });
+  swapText.textContent = shown;
+  const cw = Math.ceil(Math.max(...widths)) + PAD * 2, ch = Math.ceil(lh) + PAD * 2;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  wc.width = cw * dpr; wc.height = ch * dpr; wc.style.width = cw + 'px'; wc.style.height = ch + 'px'; wc.style.top = -PAD + 'px';
+  wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  m.canvas.width = cw; m.canvas.height = ch;
+  const sets = WORDS.map((word, i) => {
+    m.clearRect(0, 0, cw, ch); setFont();
+    const x0 = (cw - widths[i]) / 2;
+    m.fillText(word, x0, baseY);
+    const data = m.getImageData(0, 0, cw, ch).data, out = [];
+    for (let y = 0; y < ch; y += STEP) for (let x = 0; x < cw; x += STEP)
+      if (data[(y * cw + x) * 4 + 3] > 110) out.push(x, y, Math.random(), Math.random(), (x - x0) / widths[i]);
+    return new Float32Array(out);
+  });
+  geo = { cw, ch, sets };
+}
+
+const particleColor = root.getPropertyValue('--dawn').trim();
+function drawPts(set, u, mode, alpha) {
+  wctx.clearRect(0, 0, geo.cw, geo.ch);
+  if (alpha <= 0) return;
+  wctx.fillStyle = particleColor;
+  const S = .55; // left-to-right stagger
+  for (let i = 0; i < set.length; i += 5) {
+    const x = set[i], y = set[i + 1], r1 = set[i + 2], r2 = set[i + 3];
+    const k = clamp01(u * (1 + S) - (set[i + 4] * S * .8 + r1 * S * .2));
+    let px, py, a;
+    if (mode === 'in') { const e = 1 - Math.pow(1 - k, 3); px = x - (1 - e) * (14 + 46 * r1); py = y + (1 - e) * (r2 - .5) * 52; a = e; }
+    else { const e = k * k; px = x + e * (20 + 80 * r1); py = y + e * ((r2 - .5) * 64 - 8); a = 1 - e; }
+    if (a < .02) continue;
+    wctx.globalAlpha = a * alpha;
+    wctx.fillRect(px, py, 1.35, 1.35);
+  }
+  wctx.globalAlpha = 1;
+}
+
+function tickWord(time) {
+  if (!geo) return;
+  const u = Math.min(1, (time - phT) / DUR[ph]);
+  const go = next => { ph = next; phT = time; };
+  if (ph === 'hold') { if (u >= 1) go('xout'); }
+  else if (ph === 'xout') { swapText.style.opacity = 1 - u; drawPts(geo.sets[wi], 0, 'out', u); if (u >= 1) go('out'); }
+  else if (ph === 'out') { drawPts(geo.sets[wi], u, 'out', 1); if (u >= 1) { wi = (wi + 1) % WORDS.length; swapText.textContent = WORDS[wi]; go('in'); } }
+  else if (ph === 'in') { drawPts(geo.sets[wi], u, 'in', 1); if (u >= 1) go('xin'); }
+  else if (ph === 'xin') { swapText.style.opacity = u; drawPts(geo.sets[wi], 1, 'in', 1 - u); if (u >= 1) { wctx.clearRect(0, 0, geo.cw, geo.ch); go('hold'); } }
+}
+
+/* ---------- Loop ---------- */
+let paused = reduce, visible = true, dirty = true;
+let time = 0, last = performance.now(), introStart = null;
+let scrollT = 0, scrollS = 0, lastK = -1;
+const ptrT = [0, 0], ptr = [0, 0];
+
+function applyScroll() {
+  const k = clamp01(scrollS * 2.4);
+  if (Math.abs(k - lastK) < .001) return;
+  lastK = k;
+  content.style.opacity = 1 - k;
+  if (paused) { content.style.filter = 'none'; content.style.transform = 'none'; }
+  else {
+    content.style.filter = k > .002 ? `blur(${(k * 14).toFixed(2)}px)` : 'none';
+    content.style.transform = k > .002 ? `translate3d(0,${(-k * 48).toFixed(1)}px,0) skewX(${(-k * 9).toFixed(2)}deg) scale(${(1 + k * .04).toFixed(3)})` : 'none';
+  }
+  content.inert = k >= 1;
+  for (const el of huds) el.style.opacity = 1 - k;
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!visible) return;
+  const settling = Math.abs(scrollT - scrollS) > .0004;
+  if (paused && !dirty && !settling) return;
+  if (!paused) time += dt;
+  scrollS += (scrollT - scrollS) * (paused ? 1 : .14);
+  ptr[0] += (ptrT[0] - ptr[0]) * .05; ptr[1] += (ptrT[1] - ptr[1]) * .05;
+  applyScroll();
+  if (!paused) tickWord(time);
+  if (U) {
+    let intro = 1;
+    if (!paused && introStart !== null) { const q = clamp01((now - introStart) / 2800); intro = 1 - Math.pow(1 - q, 3); }
+    else if (introStart === null && !paused) intro = 0;
+    gl.uniform2f(U.uRes, canvas.width, canvas.height);
+    gl.uniform2f(U.uPtr, ptr[0], ptr[1]);
+    gl.uniform1f(U.uTime, paused && time === 0 ? 20 : time);
+    gl.uniform1f(U.uIntro, intro);
+    gl.uniform1f(U.uScroll, scrollS);
+    gl.uniform1f(U.uDot, dot);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  dirty = false;
+}
+
+/* ---------- Wiring ---------- */
+function onScroll() {
+  const max = Math.max(1, track.offsetHeight - window.innerHeight);
+  scrollT = clamp01(window.scrollY / max);
+  nav.classList.toggle('is-solid', window.scrollY > max - 8);
+}
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('pointermove', e => { ptrT[0] = (e.clientX / innerWidth - .5) * 2; ptrT[1] = (e.clientY / innerHeight - .5) * 2; }, { passive: true });
+let rz; addEventListener('resize', () => { resize(); onScroll(); dirty = true; clearTimeout(rz); rz = setTimeout(() => { buildWords(); dirty = true; }, 150); });
+new IntersectionObserver(es => { visible = es[0].isIntersecting; last = performance.now(); }).observe(stage);
+
+function setPaused(p) {
+  paused = p; dirty = true; lastK = -1;
+  motionBtn.setAttribute('aria-pressed', String(p));
+  motionBtn.textContent = p ? 'Play motion' : 'Pause motion';
+  if (p && geo) { wctx.clearRect(0, 0, geo.cw, geo.ch); swapText.style.opacity = 1; ph = 'hold'; }
+  if (!p) phT = time;
+}
+motionBtn.addEventListener('click', () => setPaused(!paused));
+setPaused(paused);
+
+const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const tickClock = () => { if (!paused || clock.textContent.startsWith('-')) clock.textContent = fmt.format(new Date()); };
+tickClock(); setInterval(tickClock, 1000);
+
+resize(); onScroll();
+requestAnimationFrame(frame);
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]).then(() => {
+  buildWords();
+  phT = time + 2.4; // first word holds until the load sequence has finished
+  introStart = performance.now();
+  document.documentElement.classList.add('is-ready');
+  dirty = true;
+});
+})();
+</script>
+</body>
+</html>

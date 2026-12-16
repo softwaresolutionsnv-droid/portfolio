@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { CaseStudy, type CaseStudyWerkstuk } from './CaseStudy';
-import { Mono, Reveal } from './Reveal';
+import { Reveal } from './Reveal';
 import { webpSrcSet } from '../lib/responsiveImage';
 import { GROEP_VOLGORDE, isPortrait, opensInPlace, siteContent, type Werkstuk } from '../lib/content';
 import { useLoc, useT } from '../lib/i18n';
@@ -29,7 +29,7 @@ function initialCaseStudyId(): number | null {
 /* ------------------------------------------------------------------
    Strip tiles. Imagery where it exists; where software has no visual
    surface to show (a diagram-werkstuk without screens) or the capture is still owed
-   (BerijdersApp), a black spec tile carries a real scope-fact instead.
+   (BerijdersApp), a spec tile carries a real scope-fact instead.
    An uitsnede (scherm set) is shown whole at its own ratio, no mat; older
    full-bleed captures keep the cover crop.
    ------------------------------------------------------------------ */
@@ -48,17 +48,11 @@ function ImgTile({ src, alt, portrait = false, artefact = false }: { src: string
 export function SpecTile({ label, value, wide = false, big = false, names = false }: { label: string; value: string; wide?: boolean; big?: boolean; names?: boolean }) {
   return (
     <div
-      className="tile h-full flex flex-col justify-between p-4"
-      style={{
-        aspectRatio: big ? '16 / 9' : wide ? '16 / 10' : '4 / 3', /* 4:3 holds ~16 mono chars per line, enough for one scope-fact in three lines */
-        background: 'rgb(var(--c-black))',
-        color: 'rgb(var(--c-off-white))',
-      }}
+      className="tile tile--spec h-full flex flex-col justify-between p-4"
+      style={{ aspectRatio: big ? '16 / 9' : wide ? '16 / 10' : '4 / 3' /* 4:3 holds one scope-fact in three lines */ }}
     >
-      <span className="t-mono-sm bracket" style={{ opacity: 0.55 }}>
-        {label}
-      </span>
-      <span className={big ? 't-h6' : 't-code tile-value'} style={big ? { maxWidth: '22ch' } : { lineHeight: 1.35, fontSize: 'clamp(0.7rem, 0.8vw, 0.8rem)', hyphens: names ? 'manual' : undefined }}>
+      <span className="t-mono muted">{label}</span>
+      <span className={big ? 't-h6' : 'tile-value'} style={big ? { maxWidth: '22ch' } : names ? { hyphens: 'manual' } : undefined}>
         {value}
       </span>
     </div>
@@ -104,7 +98,8 @@ function Strip({ w }: { w: Werkstuk }) {
 /** The groep is the header above its rows, so a row carries herkomst and status only. */
 function Row({ w, compact, onOpen }: { w: CaseStudyWerkstuk; compact: boolean; onOpen: () => void }) {
   const t = useT();
-  const chips = [t.herkomst[w.herkomst], t.status[w.status]];
+  const herkomst = t.herkomst[w.herkomst];
+  const status = t.status[w.status];
   return (
     <div className={`row ${compact ? 'row--compact' : ''}`}>
       {/* A real link to the shareable /work/:slug page; a plain click opens it in place. */}
@@ -115,27 +110,21 @@ function Row({ w, compact, onOpen }: { w: CaseStudyWerkstuk; compact: boolean; o
           e.preventDefault();
           onOpen();
         }}
-        aria-label={`${t.work.openAria} ${w.title}, ${w.client} — ${chips.join(', ')}`}
-        data-cursor={`${w.title} ( + )`}
+        aria-label={`${t.work.openAria} ${w.title}, ${w.client} — ${herkomst}, ${status}`}
         className="container w-full text-left grid-12 items-start gap-y-5 pt-[22px] pb-6"
       >
         <span className="col-span-12 lg:col-span-2 pt-[2px]">
           <span className="t-h6 block">{w.title}</span>
           {w.client && w.client !== w.title && (
-            <span className="t-mono block mt-1" style={{ opacity: 0.6 }}>
-              {w.client}
-            </span>
+            <span className="t-mono muted block mt-1">{w.client}</span>
           )}
         </span>
-        <span className="col-span-8 lg:col-span-3 flex flex-wrap gap-1 pt-[3px]">
-          {chips.map((c) => (
-            <Mono key={c} className="chip">
-              {c}
-            </Mono>
-          ))}
+        <span className="col-span-8 lg:col-span-3 flex flex-wrap gap-1.5 pt-[2px]">
+          <span className="chip">{herkomst}</span>
+          <span className={`chip ${w.status === 'live' ? 'chip--live' : ''}`}>{status}</span>
         </span>
-        <span className="col-span-4 lg:col-span-1 t-mono paren pt-[6px] text-right lg:text-left whitespace-nowrap">
-          <span className="vp">{t.work.view} </span>+
+        <span className="row-view col-span-4 lg:col-span-1 t-body-sm pt-[3px] text-right lg:text-left whitespace-nowrap" aria-hidden="true">
+          {t.work.view}
         </span>
         {/* Decorative here (the row's name carries title + chips); every image is captioned inside the case page. */}
         <span className="col-span-12 lg:col-span-6 relative" aria-hidden="true">
@@ -236,15 +225,15 @@ export function Work() {
 
   void morphingId;
 
-  // Rows fade-slide in as they enter; the hairline draws with them.
+  // Rows rise in as they enter; the hairline comes with them.
   useEffect(() => {
     if (reduced) return;
     const rows = Array.from(document.querySelectorAll<HTMLElement>('#work .row'));
     const tweens = rows.map((row) =>
       gsap.fromTo(
         row,
-        { opacity: 0, y: 28 },
-        { opacity: 1, y: 0, duration: 0.9, ease: 'power4.out', scrollTrigger: { trigger: row, start: 'top 92%', once: true } }
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: row, start: 'top 92%', once: true } }
       )
     );
     return () => tweens.forEach((tw) => tw.kill());
@@ -253,12 +242,9 @@ export function Work() {
   return (
     <section id="work" className="relative" style={{ paddingTop: 'var(--sec-lg)' }}>
       <div className="container grid-12 gap-y-6" style={{ paddingBottom: 'var(--sec-sm)' }}>
-        <Reveal as="h2" className="col-span-12 lg:col-span-9 t-h2" style={{ maxWidth: '24ch' }}>
+        <Reveal as="h2" className="col-span-12 lg:col-span-9 t-display" style={{ maxWidth: '20ch', textWrap: 'balance' }}>
           {loc(siteContent.work.intro)}
         </Reveal>
-        <div className="col-span-12 lg:col-span-3 lg:text-right self-end">
-          <Mono bracket>{t.work.label}</Mono>
-        </div>
       </div>
 
       {GROEP_VOLGORDE.map((g) => {
@@ -266,9 +252,7 @@ export function Work() {
         if (rows.length === 0) return null;
         return (
           <div key={g} className="groep">
-            <h3 className="container pb-4">
-              <Mono bracket>{t.groep[g]}</Mono>
-            </h3>
+            <h3 className="container t-h6 muted pb-4">{t.groep[g]}</h3>
             {rows.map((w) => (
               <Row key={w.id} w={w} compact={g === 'sites-merk'} onOpen={() => openCaseStudy(w.id)} />
             ))}

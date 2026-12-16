@@ -1,9 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-// Self-hosted faces (no third-party origins on the critical path). Geist is the variable cut; Sometype Mono only in the two weights the UI voice uses.
-import '@fontsource-variable/geist/wght.css'
-import '@fontsource/sometype-mono/400.css'
-import '@fontsource/sometype-mono/500.css'
+// Self-hosted faces (no third-party origins on the critical path), both as one variable file.
+import '@fontsource-variable/schibsted-grotesk/wght.css'
+import '@fontsource-variable/martian-mono/wght.css'
 import './index.css'
 import App from './App.tsx'
 
