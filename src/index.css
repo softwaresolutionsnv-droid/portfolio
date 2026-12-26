@@ -8,8 +8,20 @@
    space and hairlines.
    =================================================================== */
 
+/* Arial resized to Schibsted Grotesk's width and vertical metrics, so lines break in the same
+   places and nothing jumps when the real face swaps in. Measured in the browser against this
+   site's own copy at weights 400 and 500; measure again if the typeface changes. */
+@font-face {
+  font-family: "Schibsted Grotesk Fallback";
+  src: local("Arial");
+  size-adjust: 104.4%;
+  ascent-override: 93.6%;
+  descent-override: 24.7%;
+  line-gap-override: 0%;
+}
+
 @theme {
-  --font-sans: "Schibsted Grotesk Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Schibsted Grotesk Variable", "Schibsted Grotesk Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Martian Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
@@ -38,6 +50,10 @@
   --sec-md: max(3.75rem, calc(120 / 1440 * 100vw));
   --sec-lg: max(5rem, calc(160 / 1440 * 100vw));
   --sec-xl: max(6.25rem, calc(200 / 1440 * 100vw));
+
+  /* The width of Schibsted Grotesk's "0" (what 1ch resolves to), as a fixed number. Measures use it
+     instead of `ch`, so a column is as wide under the fallback face as under the real one. */
+  --ch: 0.6113em;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -279,7 +295,7 @@ a.proof:hover .proof-title, a.proof:focus-visible .proof-title { border-bottom-c
 /* Fact plate: a werkstuk with no capture to show states its scope instead. */
 .wk-plate--facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; aspect-ratio: auto; background: var(--hair); outline: 1px solid var(--hair); outline-offset: -1px; }
 .wk-fact { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: clamp(0.875rem, 2.4vw, 1.75rem); background: var(--bg2); }
-.wk-fact-value { font-size: clamp(0.9375rem, 0.6rem + 1.4vw, 1.625rem); line-height: 1.25; letter-spacing: -0.015em; max-width: 16ch; }
+.wk-fact-value { font-size: clamp(0.9375rem, 0.6rem + 1.4vw, 1.625rem); line-height: 1.25; letter-spacing: -0.015em; max-width: calc(16 * var(--ch)); }
 /* Too narrow for two columns of facts: one fact per line, label left and value right. */
 @media (max-width: 639px) {
   .wk-plate--facts { grid-template-columns: 1fr; }
@@ -425,7 +441,7 @@ a.proof:hover .proof-title, a.proof:focus-visible .proof-title { border-bottom-c
 .ft { padding-top: var(--sec-md); overflow-x: clip; }
 .ft-top { display: grid; gap: var(--sec-sm); }
 .ft-name { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.035em; }
-.ft-tagline { margin-top: 0.75rem; max-width: 22ch; color: var(--haze); }
+.ft-tagline { margin-top: 0.75rem; max-width: calc(22 * var(--ch)); color: var(--haze); }
 .ft-cols { display: grid; gap: 2rem var(--gap); }
 @media (min-width: 480px) { .ft-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* narrower, the mail address would break mid-word */
 .ft-head { font-size: 0.875rem; font-weight: 500; line-height: 1.5; }

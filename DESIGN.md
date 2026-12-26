@@ -11,61 +11,61 @@ colors:
   glacier: "#b7c8ff"
 typography:
   hero:
-    fontFamily: "\"Schibsted Grotesk Variable\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+    fontFamily: "\"Schibsted Grotesk Variable\", \"Schibsted Grotesk Fallback\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
     fontSize: "clamp(2.375rem, 1.1rem + 4.6vw, 5rem)"
     fontWeight: 400
     lineHeight: 1.03
     letterSpacing: "-0.032em"
   display:
-    fontFamily: "\"Schibsted Grotesk Variable\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+    fontFamily: "\"Schibsted Grotesk Variable\", \"Schibsted Grotesk Fallback\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
     fontSize: "clamp(2.125rem, 1.2rem + 3.2vw, 4rem)"
     fontWeight: 400
     lineHeight: 1.04
     letterSpacing: "-0.032em"
   h2:
-    fontFamily: "\"Schibsted Grotesk Variable\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+    fontFamily: "\"Schibsted Grotesk Variable\", \"Schibsted Grotesk Fallback\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
     fontSize: "clamp(1.75rem, 1.2rem + 2vw, 2.75rem)"
     fontWeight: 400
     lineHeight: 1.1
     letterSpacing: "-0.025em"
   h3:
-    fontFamily: "\"Schibsted Grotesk Variable\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+    fontFamily: "\"Schibsted Grotesk Variable\", \"Schibsted Grotesk Fallback\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
     fontSize: "clamp(1.5rem, 1.15rem + 1.2vw, 2.125rem)"
     fontWeight: 400
     lineHeight: 1.15
     letterSpacing: "-0.02em"
   h4:
-    fontFamily: "\"Schibsted Grotesk Variable\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+    fontFamily: "\"Schibsted Grotesk Variable\", \"Schibsted Grotesk Fallback\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
     fontSize: "clamp(1.25rem, 1.05rem + 0.7vw, 1.625rem)"
     fontWeight: 400
     lineHeight: 1.25
     letterSpacing: "-0.015em"
   h6:
-    fontFamily: "\"Schibsted Grotesk Variable\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+    fontFamily: "\"Schibsted Grotesk Variable\", \"Schibsted Grotesk Fallback\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
     fontSize: "clamp(1.0625rem, 1rem + 0.25vw, 1.25rem)"
     fontWeight: 500
     lineHeight: 1.3
     letterSpacing: "-0.012em"
   body-lg:
-    fontFamily: "\"Schibsted Grotesk Variable\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+    fontFamily: "\"Schibsted Grotesk Variable\", \"Schibsted Grotesk Fallback\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
     fontSize: "clamp(1.125rem, 1rem + 0.45vw, 1.375rem)"
     fontWeight: 400
     lineHeight: 1.4
     letterSpacing: "-0.01em"
   body-md:
-    fontFamily: "\"Schibsted Grotesk Variable\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+    fontFamily: "\"Schibsted Grotesk Variable\", \"Schibsted Grotesk Fallback\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
     fontSize: "clamp(1rem, 0.95rem + 0.3vw, 1.125rem)"
     fontWeight: 400
     lineHeight: 1.55
     letterSpacing: "0"
   body:
-    fontFamily: "\"Schibsted Grotesk Variable\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+    fontFamily: "\"Schibsted Grotesk Variable\", \"Schibsted Grotesk Fallback\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.55
     letterSpacing: "0"
   body-sm:
-    fontFamily: "\"Schibsted Grotesk Variable\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+    fontFamily: "\"Schibsted Grotesk Variable\", \"Schibsted Grotesk Fallback\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
@@ -169,7 +169,7 @@ All tokens live in `:root` in `src/index.css`.
 
 ## Typography
 
-Two families, self-hosted through fontsource as variable files (`src/main.tsx`): **Schibsted Grotesk** for everything a person reads, **Martian Mono** for readouts. Root is 16px, line-height 1.5, letter-spacing 0.
+Two families, self-hosted through fontsource as variable files (`src/main.tsx`): **Schibsted Grotesk** for everything a person reads, **Martian Mono** for readouts. Root is 16px, line-height 1.5, letter-spacing 0. Until Schibsted Grotesk has loaded, text sets in "Schibsted Grotesk Fallback": Arial resized to the same width and vertical metrics (`src/index.css`), so lines break in the same places and nothing jumps at the swap. The build preloads the Latin file from the HTML (`vite.config.ts`). A measure is written as `calc(n * var(--ch))`, never in `ch`: `--ch` is the width of Schibsted Grotesk's "0" as a fixed number, so a column is the same width under either face.
 
 ### Hierarchy
 | Class | Use |
@@ -224,7 +224,7 @@ The availability readout (`.hz-avail`) is a dawn dot and one mono line under the
 `Nav.tsx`. Fixed, 64px, clear over the hero and frosted night once the hero's stage has passed. Brand (a dawn dash and the name), four section links, the language switch (NL / EN in mono: the current language in full ink, the other at 50%, no toggle), a small CTA (32px). Over the hero the CTA is an outline, because the hero's own primary sits right under it. Once the bar is frosted the hero has gone and the CTA becomes the fog primary. Under 1024px the links and CTA move into a menu that opens downward; Esc and an outside click close it.
 
 ### Hero
-`Hero.tsx` + `src/lib/horizon.ts`. A 175svh scroll track around a sticky 100svh stage. The shader draws the horizon at 75% height; `hero.headline` is the fixed first line and `hero.woorden` swap in the second line through a particle canvas (the full sentence is in an `sr-only` span). Scrolling dives through the line: the copy blurs, skews and fades. Corner readouts are decorative and hidden from assistive tech. The motion button pauses shader and word swap (WCAG 2.2.2); under reduced motion it starts paused. Without WebGL2 the horizon is a CSS line.
+`Hero.tsx` + `src/lib/horizon.ts`. A 175svh scroll track around a sticky 100svh stage. The shader draws the horizon at 75% height; `hero.headline` is the fixed first line and `hero.woorden` swap in the second line through a particle canvas (the full sentence is in an `sr-only` span). Scrolling dives through the line: the copy blurs, skews and fades. Corner readouts are decorative and hidden from assistive tech. The motion button pauses shader and word swap (WCAG 2.2.2); under reduced motion it starts paused. Without WebGL2 the horizon is a CSS line. When frames run long the shader steps its resolution down to 75% and then 50% (`src/lib/quality.ts`); a step that buys no speed is taken back.
 
 ### Oplossingen
 A `.t-display` title with the intro beside it, then one ruled row per problem: the visitor's sentence (`.t-h3`), the approach in haze, and the proof tile.
@@ -248,7 +248,7 @@ The lede and body left with a LinkedIn button, the facts right in a `.surface`. 
 Centred: title, pitch, the primary booking button with "Mail me" and LinkedIn as text links, the availability readout, then the dawn line drawing out from its centre.
 
 ### Footer
-`Footer.tsx` + `src/lib/wordmark.ts`, after the footer of akai.run (chosen by the owner, 16 Dec 2026). Left the brand line with a one-line tagline; right two link columns, "Op deze pagina" (the section links) and "Contact" (booking, mail, LinkedIn), stacked under 480px. Below them the name "nils vogelaar" spans the grid as points of light on the outline of its letters: a 2D canvas samples the stroked text in the page's own typeface, keeps one point every 5px, and a mask lets the letters sink into the ground. The points rise into place when the footer enters, shimmer, and step aside for the pointer. Under 640px the name stacks on two lines. The wordmark is decorative and hidden from assistive tech. The last line holds the year, the typefaces and a second pause button.
+`Footer.tsx` + `src/lib/wordmark.ts`, after the footer of akai.run (chosen by the owner, 16 Dec 2026). Left the brand line with a one-line tagline; right two link columns, "Op deze pagina" (the section links) and "Contact" (booking, mail, LinkedIn), stacked under 480px. Below them the name "nils vogelaar" spans the grid as points of light on the outline of its letters: a 2D canvas samples the stroked text in the page's own typeface, keeps one point every 5px, and a mask lets the letters sink into the ground. The points rise into place when the footer enters, shimmer, and step aside for the pointer; a click or tap on the name sends one ring outward through them. Under 640px the name stacks on two lines. The wordmark is decorative and hidden from assistive tech. The last line holds the year, the typefaces and a second pause button.
 
 ### Night sky
 `src/lib/stars.ts`: one fixed 2D canvas behind the page (`.sky`, z-index -1; `body` has no ground of its own so the canvas shows through). About one star per 4200px², most of them barely visible, twinkling slowly and sliding a few percent against the scroll. Anything with its own ground covers it: the hero's shader (which draws its own stars), tiles, panels, the solid top bar and the case page. Do not raise its density or brightness; it must never compete with text.

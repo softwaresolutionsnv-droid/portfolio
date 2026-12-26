@@ -22,10 +22,10 @@ export function Werkwijze() {
             <div key={w.label.nl} className="grid gap-3 sm:grid-cols-[10rem_1fr] sm:gap-6 py-6 lg:py-8" style={{ borderTop: '1px solid var(--hair)' }}>
               <dt className="t-mono muted pt-1.5">{loc(w.label)}</dt>
               <dd>
-                <p className="t-body-lg" style={{ maxWidth: '32ch', textWrap: 'balance' }}>
+                <p className="t-body-lg" style={{ maxWidth: 'calc(32 * var(--ch))', textWrap: 'balance' }}>
                   {loc(w.kop)}
                 </p>
-                <p className="t-body muted mt-3" style={{ maxWidth: '54ch' }}>
+                <p className="t-body muted mt-3" style={{ maxWidth: 'calc(54 * var(--ch))' }}>
                   {loc(w.tekst)}
                 </p>
               </dd>

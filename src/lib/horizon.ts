@@ -10,6 +10,7 @@
  * (WCAG 2.2.2) and starts paused under `prefers-reduced-motion`.
  */
 import { reducedMotion } from './motion';
+import { createGovernor } from './quality';
 
 const VERT = `#version 300 es
 in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
@@ -181,12 +182,16 @@ export function startHorizon({ track, stage, canvas, content, swap }: HorizonPar
   stage.classList.toggle('no-gl', !U);
   canvas.hidden = !U;
 
+  // Steps the resolution down when frames run long (lib/quality.ts).
+  const governor = createGovernor();
+  let scale = 1;
+
   function resize() {
     if (!gl || !U) return;
     const w = stage.clientWidth;
     const h = stage.clientHeight;
     // Cap the pixel count so large or dense displays stay smooth.
-    const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / Math.max(1, w * h)));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / Math.max(1, w * h))) * scale;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     dot = Math.max(1, Math.round(1.5 * dpr));
@@ -355,7 +360,8 @@ export function startHorizon({ track, stage, canvas, content, swap }: HorizonPar
 
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const ms = now - last;
+    const dt = Math.min(0.05, ms / 1000);
     last = now;
     if (!visible) return;
     const settling = Math.abs(scrollT - scrollS) > 0.0004;
@@ -376,6 +382,12 @@ export function startHorizon({ track, stage, canvas, content, swap }: HorizonPar
       gl.uniform1f(U.uScroll, scrollS);
       gl.uniform1f(U.uDot, dot);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // Judge the frame rate only once the load sequence is over; before that the page itself is busy.
+      const next = !paused && time > 3 ? governor.sample(ms) : null;
+      if (next !== null) {
+        scale = next;
+        resize();
+      }
     }
     dirty = false;
   }

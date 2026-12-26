@@ -1,7 +1,8 @@
 /**
  * Wordmark — the name at the foot of the page, drawn as points of light on the
  * outline of its letters. The points rise into place when the footer comes
- * into view, shimmer where they sit, and step aside for the pointer.
+ * into view, shimmer where they sit, and step aside for the pointer. A click or
+ * tap on the name sends one ring outward through the points.
  * The technique follows the footer of akai.run (chosen by the owner, 16 Dec 2026):
  * a 2D canvas that overhangs its box, with a mask that lets the letters sink away.
  * Under the shared pause (WCAG 2.2.2) the points are drawn in place and hold still.
@@ -12,6 +13,9 @@ const PAD = 64; // overhang, so points pushed off a letter are not clipped
 const FIELDS = 11; // home x, home y, x, y, vx, vy, radius, alpha, phase, speed, delay
 const REACH = 120; // how far the pointer pushes
 const GAP = 5; // distance between two points on the outline
+const WAVE_SPEED = 900; // px per second the ring travels
+const WAVE_BAND = 70; // half the ring's thickness
+const WAVE_LIFE = 0.8; // seconds until the ring has spent its force
 const TWO_LINES_BELOW = 640; // narrower than this the name stacks, so its letters stay large enough to read as outlines
 
 export function startWordmark(host: HTMLElement, canvas: HTMLCanvasElement, text: string): () => void {
@@ -33,6 +37,9 @@ export function startWordmark(host: HTMLElement, canvas: HTMLCanvasElement, text
   let last = 0;
   let mx = -9999;
   let my = -9999;
+  let wx = 0;
+  let wy = 0;
+  let wt = -9; // when the ring started, on the clock `t`
 
   function build() {
     const W = host.clientWidth;
@@ -118,6 +125,8 @@ export function startWordmark(host: HTMLElement, canvas: HTMLCanvasElement, text
     ctx!.clearRect(0, 0, cw, ch);
     ctx!.fillStyle = color;
     let moving = false;
+    const age = t - wt;
+    const ring = age < WAVE_LIFE ? age * WAVE_SPEED : -1;
     for (let i = 0; i < pts.length; i += FIELDS) {
       const since = t - pts[i + 10];
       if (!paused && since < 0) { moving = true; continue; }
@@ -140,6 +149,17 @@ export function startWordmark(host: HTMLElement, canvas: HTMLCanvasElement, text
           const f = Math.pow(1 - d / REACH, 2) * 2.6;
           ax += (dx / d) * f;
           ay += (dy / d) * f;
+        }
+        if (ring >= 0) {
+          const rx = pts[i + 2] - wx;
+          const ry = pts[i + 3] - wy;
+          const rd = Math.hypot(rx, ry);
+          const off = Math.abs(rd - ring);
+          if (off < WAVE_BAND && rd > 0.01) {
+            const f = Math.pow(1 - off / WAVE_BAND, 2) * (1 - age / WAVE_LIFE) * 3.4;
+            ax += (rx / rd) * f;
+            ay += (ry / rd) * f;
+          }
         }
         pts[i + 4] = (pts[i + 4] + ax * step) * 0.86;
         pts[i + 5] = (pts[i + 5] + ay * step) * 0.86;
@@ -188,6 +208,17 @@ export function startWordmark(host: HTMLElement, canvas: HTMLCanvasElement, text
   const offPointer = () => {
     mx = my = -9999;
   };
+  const onPress = (e: PointerEvent) => {
+    if (!visible || !settled || motionPaused()) return;
+    const r = canvas.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    // Only a press on the name itself, not on the overhang around it.
+    if (x < PAD || y < PAD || x > cw - PAD || y > ch - PAD) return;
+    wx = x;
+    wy = y;
+    wt = t;
+  };
   let rebuild = 0;
   const ro = new ResizeObserver(() => {
     clearTimeout(rebuild);
@@ -207,6 +238,7 @@ export function startWordmark(host: HTMLElement, canvas: HTMLCanvasElement, text
     dirty = true;
   });
   window.addEventListener('pointermove', onPointer, { passive: true });
+  window.addEventListener('pointerdown', onPress, { passive: true });
   window.addEventListener('pointerup', offPointer, { passive: true });
   document.documentElement.addEventListener('pointerleave', offPointer);
   ro.observe(host);
@@ -227,6 +259,7 @@ export function startWordmark(host: HTMLElement, canvas: HTMLCanvasElement, text
     io.disconnect();
     offPause();
     window.removeEventListener('pointermove', onPointer);
+    window.removeEventListener('pointerdown', onPress);
     window.removeEventListener('pointerup', offPointer);
     document.documentElement.removeEventListener('pointerleave', offPointer);
   };

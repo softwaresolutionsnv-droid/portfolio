@@ -264,7 +264,7 @@ export function CaseStudy({ werkstuk: project, index, total, nextTitle, onClose,
         {/* intro + credits + media */}
         <div className="container grid-12 gap-y-10 mt-[var(--sec-md)]">
           <div className="col-span-12 lg:col-span-4 flex flex-col gap-10">
-            <p className="t-body-md" style={{ maxWidth: '40ch' }}>
+            <p className="t-body-md" style={{ maxWidth: 'calc(40 * var(--ch))' }}>
               {loc(project.bovenlaag)}
             </p>
             <div>
@@ -321,11 +321,11 @@ export function CaseStudy({ werkstuk: project, index, total, nextTitle, onClose,
             <span className="t-mono muted">{t.caseStudy.overview}</span>
           </div>
           <div className="col-span-12 lg:col-span-8 lg:col-start-5 flex flex-col gap-8">
-            <p className="t-h4" style={{ maxWidth: '30ch' }}>
+            <p className="t-h4" style={{ maxWidth: 'calc(30 * var(--ch))' }}>
               {loc(project.lede)}
             </p>
             {project.onderlaag.map((para, i) => (
-              <p key={i} className="t-body-md muted" style={{ maxWidth: '62ch' }}>
+              <p key={i} className="t-body-md muted" style={{ maxWidth: 'calc(62 * var(--ch))' }}>
                 {loc(para)}
               </p>
             ))}

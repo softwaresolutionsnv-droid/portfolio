@@ -34,7 +34,7 @@ export function SpecTile({ label, value, wide = false, big = false, names = fals
       style={{ aspectRatio: big ? '16 / 9' : wide ? '16 / 10' : '4 / 3' /* 4:3 holds one scope-fact in three lines */ }}
     >
       <span className="t-mono muted">{label}</span>
-      <span className={big ? 't-h6' : 'tile-value'} style={big ? { maxWidth: '22ch' } : names ? { hyphens: 'manual' } : undefined}>
+      <span className={big ? 't-h6' : 'tile-value'} style={big ? { maxWidth: 'calc(22 * var(--ch))' } : names ? { hyphens: 'manual' } : undefined}>
         {value}
       </span>
     </div>
@@ -191,7 +191,7 @@ export function Work() {
   return (
     <section id="work" className="relative" style={{ paddingTop: 'var(--sec-lg)' }}>
       <div className="container grid-12 gap-y-6" style={{ paddingBottom: 'var(--sec-sm)' }}>
-        <Reveal as="h2" className="col-span-12 lg:col-span-9 t-display" style={{ maxWidth: '20ch', textWrap: 'balance' }}>
+        <Reveal as="h2" className="col-span-12 lg:col-span-9 t-display" style={{ maxWidth: 'calc(20 * var(--ch))', textWrap: 'balance' }}>
           {loc(siteContent.work.intro)}
         </Reveal>
       </div>

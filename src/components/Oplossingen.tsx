@@ -16,7 +16,7 @@ export function Oplossingen() {
     <section id="oplossingen" style={{ paddingTop: 'var(--sec-lg)', paddingBottom: 'var(--sec-lg)' }}>
       <div className="container grid-12 gap-y-8 items-end" style={{ paddingBottom: 'var(--sec-sm)' }}>
         <Reveal as="h2" lines={t.oplossingen.title} className="col-span-12 lg:col-span-6 t-display" />
-        <Reveal as="p" className="col-span-12 lg:col-span-5 lg:col-start-8 t-h4 muted" style={{ maxWidth: '32ch' }}>
+        <Reveal as="p" className="col-span-12 lg:col-span-5 lg:col-start-8 t-h4 muted" style={{ maxWidth: 'calc(32 * var(--ch))' }}>
           {loc(siteContent.oplossingen.intro)}
         </Reveal>
       </div>
@@ -26,10 +26,10 @@ export function Oplossingen() {
           <li key={probleem.nl} className="row">
             <div className="container grid-12 gap-y-6 items-start pt-6 pb-8 lg:pt-8 lg:pb-12">
               {/* The visitor's own week, addressed to them — not a quote: there are no testimonials (product-marketing). */}
-              <h3 className="col-span-12 lg:col-span-5 t-h3" style={{ maxWidth: '18ch', textWrap: 'balance' }}>
+              <h3 className="col-span-12 lg:col-span-5 t-h3" style={{ maxWidth: 'calc(18 * var(--ch))', textWrap: 'balance' }}>
                 {loc(probleem)}
               </h3>
-              <p className="col-span-12 md:col-span-7 lg:col-span-4 t-body-md muted lg:pt-1" style={{ maxWidth: '42ch' }}>
+              <p className="col-span-12 md:col-span-7 lg:col-span-4 t-body-md muted lg:pt-1" style={{ maxWidth: 'calc(42 * var(--ch))' }}>
                 {loc(aanpak)}
               </p>
               {bewijs && (

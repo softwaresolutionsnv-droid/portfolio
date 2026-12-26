@@ -21,10 +21,10 @@ export function About() {
       </div>
       <div className="container grid-12 gap-y-12 items-end">
         <div className="col-span-12 lg:col-span-6">
-          <Reveal as="p" className="t-h3" style={{ maxWidth: '26ch', textWrap: 'balance' }}>
+          <Reveal as="p" className="t-h3" style={{ maxWidth: 'calc(26 * var(--ch))', textWrap: 'balance' }}>
             {loc(siteContent.about.intro)}
           </Reveal>
-          <Reveal as="p" className="t-body-md muted mt-8" delay={0.15} style={{ maxWidth: '52ch' }}>
+          <Reveal as="p" className="t-body-md muted mt-8" delay={0.15} style={{ maxWidth: 'calc(52 * var(--ch))' }}>
             {loc(siteContent.about.body)}
           </Reveal>
           <a href={siteContent.contact.socials[0].href} target="_blank" rel="noopener noreferrer" className="btn mt-10">
